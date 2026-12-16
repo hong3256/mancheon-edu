@@ -461,7 +461,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="staffSearchCard">
       <h2>👤 성명 검색</h2>
       <div class="sub">본인 성명을 찾아 선택하세요. 명단 전체는 표시되지 않습니다.</div>
       <div class="search-row">
@@ -772,6 +772,47 @@
   function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
 
   /* =========================================================
+     한 기기 1서명 잠금 (이 휴대폰에서 한 번 서명하면 다시 잠깁니다)
+     ========================================================= */
+  function deviceKey(cid) { return 'mancheon_edu_device_signed_' + String(cid || ''); }
+  function deviceSignedGet() {
+    var c = state.campaign;
+    if (!c || !c.campaignId) return null;
+    var raw = lsGet(deviceKey(c.campaignId), '');
+    if (!raw) return null;
+    try {
+      var o = JSON.parse(raw);
+      return (o && o.seq) ? o : null;
+    } catch (e) { return null; }
+  }
+  function deviceSignedSave(sig) {
+    var c = state.campaign;
+    if (!c || !c.campaignId || !sig || !sig.seq) return;
+    lsSet(deviceKey(c.campaignId), JSON.stringify({
+      campaignId: c.campaignId,
+      seq: sig.seq,
+      name: sig.name || '',
+      role: sig.role || '',
+      signedDate: sig.signedDate || '',
+      signedAt: sig.signedAt || ''
+    }));
+  }
+  function deviceSignedClear() {
+    var c = state.campaign;
+    if (!c || !c.campaignId) return;
+    try { localStorage.removeItem(deviceKey(c.campaignId)); } catch (e) {}
+  }
+  /* 이 기기의 서명 기록을 서버 명단과 대조합니다. 서버에서 그 서명이 지워졌으면 잠금도 풉니다. */
+  function deviceLockRec() {
+    var rec = deviceSignedGet();
+    state.deviceSigned = null;
+    if (!rec) return null;
+    if (!state.sigs[rec.seq]) { deviceSignedClear(); return null; }
+    state.deviceSigned = rec;
+    return rec;
+  }
+
+  /* =========================================================
      상태
      ========================================================= */
   var state = {
@@ -791,7 +832,8 @@
     adminSigFilter: '전체',
     adminStaffQuery: '',
     padSeq: null,
-    drawn: false
+    drawn: false,
+    deviceSigned: null   // 이 휴대폰에서 이미 서명한 기록(1기기 1서명)
   };
 
   /* =========================================================
@@ -1150,6 +1192,7 @@
   function renderSearch() {
     var box = $('searchBox');
     if (!box) return;
+    if (deviceLockRec()) { box.innerHTML = ''; return; }
     if (state.loadFailed) {
       box.innerHTML = '<div class="empty">명단을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div>';
       return;
@@ -1201,9 +1244,31 @@
 
   /* 선택한 교직원의 서명 상태에 따라 서명란 · 완료 카드를 바꿉니다(1회 서명). */
   function renderSignArea() {
+    var lockRec = deviceLockRec();
     var s = currentStaff();
     var sig = s ? state.sigs[s.seq] : null;
     var chip = $('selChip'), body = $('signBody'), done = $('doneCard'), info = $('selInfo');
+    var searchCard = $('staffSearchCard');
+
+    // 이 휴대폰에서 이미 서명했다면 명단 검색·서명란을 모두 잠급니다.
+    if (searchCard) searchCard.hidden = !!lockRec;
+    if (lockRec) {
+      if (chip) chip.hidden = true;
+      if (body) body.hidden = true;
+      state.padSeq = null;
+      if (info) info.textContent = '이 휴대폰에서는 다시 서명할 수 없습니다.';
+      if (done) {
+        var when = String(lockRec.signedDate || '').trim();
+        var hm = sigTime(lockRec, false);
+        done.hidden = false;
+        done.innerHTML =
+          '<div class="big">✅ 이 휴대폰에서는 이미 서명을 완료했습니다</div>' +
+          '<div class="who">서명자: ' + esc(lockRec.name || '-') + (lockRec.role ? ' · ' + esc(lockRec.role) : '') + '</div>' +
+          ((when || hm) ? '<div class="dt">회람일시: ' + esc((when + ' ' + hm).trim()) + '</div>' : '') +
+          '<div class="note">한 기기당 1회만 서명할 수 있습니다. 잘못 서명한 경우 관리자에게 삭제를 요청하세요.</div>';
+      }
+      return;
+    }
 
     if (chip) {
       chip.hidden = !s;
@@ -1251,6 +1316,11 @@
   function updateSubmit() {
     var btn = $('submitBtn'), why = $('whyText');
     var s = currentStaff();
+    if (deviceLockRec()) {
+      btn.disabled = true;
+      why.textContent = '이 휴대폰에서는 이미 서명을 완료했습니다.';
+      return;
+    }
     if (s && state.sigs[s.seq]) {
       btn.disabled = true;
       why.textContent = '이미 서명이 완료된 교직원입니다.';
@@ -1420,6 +1490,7 @@
     }
   }
   function renderAll() {
+    deviceLockRec();
     renderDoc();
     renderSearch();
     renderSignArea();
@@ -1493,6 +1564,7 @@
      제출
      ========================================================= */
   $('submitBtn').addEventListener('click', function () {
+    if (deviceLockRec()) { toast('이 휴대폰에서는 이미 서명을 완료했습니다. 한 기기당 1회만 서명할 수 있습니다.', 'err', 3600); return; }
     var s = currentStaff();
     if (!s) { toast('본인을 먼저 선택해 주세요.', 'err'); return; }
     if (state.sigs[s.seq]) { toast('이미 서명을 마친 교직원입니다. 다시 서명할 수 없습니다.', 'err', 3200); return; }
@@ -1515,8 +1587,15 @@
         if (r && r.error === 'OUT_OF_RANGE') { state.geo = state.geo || {}; }
         throw new Error(resErr(r));
       }
-      if (r.signature) state.sigs[r.signature.seq] = r.signature;
+      if (r.signature) {
+        state.sigs[r.signature.seq] = r.signature;
+        deviceSignedSave(r.signature);   // 이 휴대폰은 이제 잠깁니다(1기기 1서명)
+      }
       state.drawn = false;
+      state.selectedSeq = null;
+      $('phoneLast4').value = '';
+      $('staffSearch').value = '';
+      state.query = '';
       renderSearch();
       renderSignArea();
       if (state.unlocked) renderStatus();
