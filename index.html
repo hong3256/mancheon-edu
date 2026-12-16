@@ -175,8 +175,8 @@
     font-weight:700;
   }
   .staff-item .who{flex:1;min-width:0}
-  .staff-item .nm{font-size:15px;font-weight:800;letter-spacing:-.2px}
-  .staff-item .rl{font-size:12px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .staff-item .nm{display:block;font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .staff-item .rl{display:block;font-size:12px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .badge{
     flex:0 0 auto;font-size:11px;font-weight:800;border-radius:999px;
     padding:4px 8px;background:#E7F6EE;color:var(--ok);border:1px solid #BFE5CF;
@@ -212,6 +212,7 @@
     text-align:center;padding:16px;color:var(--lock);font-weight:800;font-size:13.5px;line-height:1.5;
     backdrop-filter:blur(2px);
   }
+  .locked-overlay[hidden]{display:none}
   .locked-overlay small{font-weight:600;color:var(--ink-2);font-size:12.5px}
 
   .submit-row{margin-top:14px;display:flex;flex-direction:column;gap:8px}
@@ -235,8 +236,8 @@
   .sig-row:last-child{border-bottom:0}
   .sig-row .no{flex:0 0 26px;font-size:11.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
   .sig-row .who{flex:1;min-width:0}
-  .sig-row .nm{font-size:14px;font-weight:800;letter-spacing:-.2px}
-  .sig-row .rl{font-size:11.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sig-row .nm{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px}
+  .sig-row .rl{display:block;font-size:11.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sig-row .img{flex:0 0 62px;height:26px;display:flex;align-items:center;justify-content:center}
   .sig-row .img img{max-width:62px;max-height:26px;object-fit:contain}
   .sig-row .dt{flex:0 0 auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;min-width:66px}
