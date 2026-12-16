@@ -13,7 +13,7 @@
  *  4) 프로젝트 설정 → 스크립트 속성 에 ADMIN_PIN 값을 추가합니다(관리자 비밀번호).
  */
 
-var VERSION = '1.2.0';
+var VERSION = '1.3.0';
 
 /* 스프레드시트 ID. 비워 두면 이 스크립트가 붙어 있는 시트를 사용합니다.
    (시트에 붙이지 않고 독립 스크립트로 만들었다면 아래에 ID를 넣으세요.) */
@@ -58,6 +58,7 @@ function doPost(e) {
 
     if (action === 'adminCheck') return adminCheck_(body);
     if (action === 'adminSaveCampaign') return adminSaveCampaign_(body);
+    if (action === 'adminDeleteCampaign') return adminDeleteCampaign_(body);
     if (action === 'adminDeleteSignature') return adminDeleteSignature_(body);
     if (action === 'adminResetSignatures') return adminResetSignatures_(body);
     if (action === 'adminUpdateStaff') return adminUpdateStaff_(body);
@@ -588,6 +589,51 @@ function adminSaveCampaign_(body) {
     }
     var saved = saveCampaignRow_(camp, fields);
     return ok_({ campaign: campaignPublic_(saved), created: false, campaigns: campaignsPublic_() });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+/* 회람 삭제 — 고른 회람 줄과 그 회람의 서명 줄을 함께 지웁니다.
+   회람이 하나도 남지 않아 화면이 빈 상태가 되지 않도록, 마지막 남은 1개는 지우지 않습니다. */
+function adminDeleteCampaign_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+
+  var wantId = String(body.campaignId === undefined || body.campaignId === null ? '' : body.campaignId).trim();
+  if (!wantId) return fail_('BAD_REQUEST', '삭제할 회람을 선택해 주세요.');
+  if (!findCampaign_(wantId)) return fail_('CAMPAIGN_NOT_FOUND', '삭제할 회람을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+
+  // 서명도 함께 지우는 것이 기본입니다. deleteSignatures=false 로 오면 회람 줄만 지웁니다.
+  var deleteSigs = true;
+  var rawFlag = body.deleteSignatures;
+  if (rawFlag !== undefined && rawFlag !== null && String(rawFlag).trim() !== '') deleteSigs = truthy_(rawFlag);
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  try {
+    // 지우기 직전에 다시 확인합니다(그 사이 다른 사람이 새 회람을 만들거나 지웠을 수 있습니다).
+    var camp = findCampaign_(wantId);
+    if (!camp) return fail_('CAMPAIGN_NOT_FOUND', '이미 지워졌거나 없는 회람입니다. 새로고침 후 다시 시도해 주세요.');
+    if (allCampaigns_().length <= 1) {
+      return fail_('LAST_CAMPAIGN', '회람이 1개뿐이라 삭제할 수 없습니다. 새 회람을 먼저 추가해 주세요.');
+    }
+
+    var removed = 0;
+    if (deleteSigs) {
+      var sh = sheet_(TAB_SIGNATURES);
+      var sigRows = rows_(TAB_SIGNATURES);
+      // 아래에서부터 지워야 줄 번호가 밀리지 않습니다.
+      for (var i = sigRows.length - 1; i >= 0; i--) {
+        if (String(sigRows[i].campaignId || '').trim() === wantId) {
+          sh.deleteRow(sigRows[i]._row);
+          removed++;
+        }
+      }
+    }
+
+    sheet_(TAB_CAMPAIGNS).deleteRow(camp._row);
+    return ok_({ deletedCampaignId: wantId, deletedSignatures: removed, campaigns: campaignsPublic_() });
   } finally {
     try { lock.releaseLock(); } catch (err) {}
   }
