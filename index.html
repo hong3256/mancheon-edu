@@ -1805,7 +1805,7 @@
     }).catch(function (err) {
       btn.disabled = false;
       if (err && err.error === 'UNKNOWN_ACTION') {
-        var um = '서버(Apps Script)가 아직 새 명단 관리 기능을 모릅니다. 시트의 Apps Script에 새 Code.gs를 붙여 넣고 [배포 → 새 배포]로 다시 배포해 주세요. (앱의 /exec 주소는 그대로입니다)';
+        var um = '서버(Apps Script)가 아직 새 명단 관리 기능을 모릅니다. 시트의 Apps Script에 새 Code.gs를 붙여 넣고 [배포 → 배포 관리 → 편집(연필) → 버전: 새 버전 → 배포]로 올려 주세요. (기존 배포를 편집하면 /exec 주소는 그대로입니다)';
         showGateMsg('stMsg', um);
         toast(um, 'err', 6000);
         return;
