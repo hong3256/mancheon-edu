@@ -1459,11 +1459,18 @@
     window.addEventListener('orientationchange', function () {
       setTimeout(function () { if (!state.drawn) setupPad(); }, 260);
     });
+    // 관리자 화면에서 입력 중일 때는 자동 새로고침으로 입력값을 덮어쓰지 않습니다.
+    function adminEditing() {
+      return !!(state.unlocked && !$('tab-admin').hidden);
+    }
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && state.loadedAt && (Date.now() - state.loadedAt) > 120000) loadState({ silent: true });
+      if (document.hidden) return;
+      if (adminEditing()) return;
+      if (state.loadedAt && (Date.now() - state.loadedAt) > 120000) loadState({ silent: true });
     });
     setInterval(function () {
       if (document.hidden) return;
+      if (adminEditing()) return;
       if ($('tab-status').hidden && $('tab-admin').hidden) return;
       loadState({ silent: true });
     }, 60000);
