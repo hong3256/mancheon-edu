@@ -581,6 +581,7 @@
     staff: [],
     sigs: {},            // seq -> signature
     loading: false,
+    loadFailed: false,
     loadedAt: 0,
     geo: null,           // {ok, lat, lng, dist, accuracy, error}
     geoBusy: false,
@@ -935,7 +936,7 @@
     var s = currentStaff();
     var reasons = [];
     if (!scriptUrl()) reasons.push('서버를 연결해 주세요');
-    if (!state.campaign) reasons.push('회람 정보를 불러오는 중');
+    if (!state.campaign) reasons.push(state.loadFailed ? '서버 연결을 확인해 주세요' : '회람 정보를 불러오는 중');
     if (!s) reasons.push('본인을 선택해 주세요');
     if (state.campaign && radius() > 0 && !inside()) reasons.push('위치 확인이 필요합니다');
     if (!state.drawn) reasons.push('서명을 해 주세요');
@@ -1068,6 +1069,7 @@
         $('connChip').classList.add('on');
         $('connChip').querySelector('span').textContent = '연결됨';
         state.loading = false;
+        state.loadFailed = false;
         state.loadedAt = Date.now();
         renderAll();
         if (!state.geo && !state.geoBusy) requestGeo(true);
@@ -1075,6 +1077,7 @@
       })
       .catch(function (err) {
         state.loading = false;
+        state.loadFailed = true;
         $('connChip').classList.remove('on');
         $('connChip').querySelector('span').textContent = '연결 실패';
         if (!opts.silent) {
