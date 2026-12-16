@@ -1030,10 +1030,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!c) return false;
     if (cid === String(state.campaignId || '')) { renderCampaignBar(); return true; }
     applyCampaign(cid, { resetSelection: true, updateUrl: true });
-    state.urlNameApplied = false;   // 새 회람에서 ?name= 자동 조회를 다시 적용
     state.nameMiss = false;
-    if ($('staffSearch')) state.query = $('staffSearch').value || state.query || '';
-    applyUrlName();
+    // 교직원이 직접 찾은 이름은 그대로 두고, 검색창이 비어 있거나 ?name= 그 이름일 때만 자동 조회를 다시 합니다.
+    var typed = String(($('staffSearch') && $('staffSearch').value) || '').trim();
+    var urlName = urlNameParam();
+    state.query = typed;
+    state.urlNameApplied = false;
+    if (!typed || (urlName && normName(typed) === normName(urlName))) applyUrlName();
     renderAll();
     toast('회람을 바꿨습니다: ' + (c.title || cid), 'ok', 2400);
     return true;
