@@ -41,7 +41,7 @@
 
   /* ---------- 상단 ---------- */
   .appbar{
-    position:sticky;top:0;z-index:30;
+    position:relative;z-index:10;
     background:linear-gradient(180deg,var(--navy),var(--navy-2));
     color:#fff;padding:14px 16px 12px;
     padding-top:calc(14px + env(safe-area-inset-top));
@@ -320,10 +320,10 @@
     table.p-table th{background:#F2F2F2;font-weight:800;font-size:9.5pt}
     table.p-table tr{break-inside:avoid;page-break-inside:avoid}
     table.p-table td.c-no{width:12mm}
-    table.p-table td.c-role{width:38mm;text-align:left;padding-left:2mm;word-break:keep-all}
-    table.p-table td.c-name{width:26mm}
-    table.p-table td.c-sign{width:44mm;height:9mm}
-    table.p-table td.c-date{width:26mm}
+    table.p-table td.c-role{width:44mm;text-align:left;padding-left:2mm;word-break:keep-all}
+    table.p-table td.c-name{width:25mm}
+    table.p-table td.c-sign{width:40mm;height:9mm}
+    table.p-table td.c-date{width:24mm}
     table.p-table td.c-sign img{max-height:7.6mm;max-width:42mm;object-fit:contain}
     table.p-table thead{display:table-header-group}
     .p-foot{margin-top:4mm;font-size:9pt;text-align:right;color:#333}
@@ -1237,8 +1237,7 @@
       '<table class="p-table">' +
         '<thead><tr><th>번호</th><th>직위</th><th>성 명</th><th>서 명</th><th>회람일</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
-      '</table>' +
-      '<div class="p-foot">서명 완료 ' + Object.keys(state.sigs).length + ' / ' + state.staff.length + '명</div>';
+      '</table>';
     $('printRoot').innerHTML = html;
   }
   $('printBtn').addEventListener('click', function () {
