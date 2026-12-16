@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12386B">
-<title>만천초등학교 산업안전 회람 서명</title>
+<title>만천초등학교 회람 서명</title>
 <style>
   :root{
     --navy:#12386B;
@@ -27,6 +27,7 @@
     --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
   html,body{margin:0;padding:0}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
@@ -185,13 +186,45 @@
   .badge.mine{background:#EAF1FF;color:var(--navy);border-color:#C5D8F5}
   .empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px}
 
+  /* ---------- 성명 검색 ---------- */
+  .search-row{display:flex;gap:8px;margin-top:11px}
+  .search-row .search{flex:1;min-width:0}
+  .search-row .btn{flex:0 0 auto;padding-left:15px;padding-right:15px}
+  .search-hint{margin-top:10px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.55}
+  .search-hint.err{color:var(--lock)}
+  .sel-chip{
+    display:flex;align-items:center;gap:10px;margin-top:12px;
+    border:1px solid #C5D8F5;background:#F2F7FF;border-radius:12px;padding:11px 12px;
+  }
+  .sel-chip .who{flex:1;min-width:0}
+  .sel-chip .nm{display:block;font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .sel-chip .rl{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+
+  /* ---------- 서명 완료 ---------- */
+  .done-card{
+    border:1px solid #BFE5CF;background:var(--ok-bg);border-radius:14px;
+    padding:18px 16px;text-align:center;margin-top:12px;
+  }
+  .done-card .big{font-size:17.5px;font-weight:900;color:var(--ok);letter-spacing:-.4px}
+  .done-card .who{margin-top:8px;font-size:14.5px;font-weight:800;color:var(--ink)}
+  .done-card .dt{margin-top:2px;font-size:13px;font-weight:700;color:#2F6B4C}
+  .done-card .note{
+    margin-top:12px;padding-top:11px;border-top:1px dashed #BFE5CF;
+    font-size:12.5px;color:var(--ink-2);line-height:1.55;
+  }
+
   /* ---------- 서명 ---------- */
   .field{margin-top:12px}
   .field label{display:block;font-size:12.5px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
   .field .hint{font-weight:500;color:var(--muted);font-size:12px}
-  .field input[type=text],.field input[type=password],.field input[type=number],.field textarea,.field select{
+  .field input[type=text],.field input[type=password],.field input[type=number],.field input[type=url],.field input[type=date],.field textarea,.field select{
     width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#FBFCFE;color:var(--ink);
   }
+  .date-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+  .date-row label{font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:5px}
+  .field .hint.line{display:block;margin-top:7px;line-height:1.5}
+  .save-actions{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+  .save-actions .note{font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
   .field textarea{resize:vertical;min-height:74px;line-height:1.5}
   .pad-wrap{position:relative;margin-top:8px}
   .pad-frame{
@@ -337,7 +370,7 @@
   <div class="brand">
     <div class="logo">만천</div>
     <div>
-      <h1>산업안전 회람 서명</h1>
+      <h1>회람 서명</h1>
       <p>만천초등학교 · 위치 확인 후 서명</p>
     </div>
     <button id="connChip" class="conn-chip" type="button"><i class="dot"></i><span>연결 확인</span></button>
@@ -346,7 +379,7 @@
 
 <nav class="tabs" role="tablist">
   <button type="button" data-tab="sign" class="active" role="tab">✍️ 서명하기</button>
-  <button type="button" data-tab="status" role="tab">📋 회람 현황</button>
+  <button type="button" data-tab="status" role="tab">📋 회람 현황·인쇄</button>
   <button type="button" data-tab="admin" role="tab">⚙️ 관리자</button>
 </nav>
 
@@ -364,7 +397,7 @@
     </div>
 
     <div id="docHead" class="doc-head" hidden>
-      <div class="kicker">만천초등학교 · 산업안전 회람</div>
+      <div class="kicker">만천초등학교 · 회람</div>
       <h2 id="docTitle">회람 확인서</h2>
       <div class="meta">
         <div class="meta-row"><span class="k">회람자료</span><span class="v" id="docMaterial">-</span></div>
@@ -386,54 +419,78 @@
     </div>
 
     <div class="card">
-      <h2>👤 서명할 교직원 선택</h2>
-      <div class="sub">교직원 연락처 명단에서 본인을 찾아 누르세요.</div>
-      <div style="margin-top:11px">
-        <input id="staffSearch" class="search" type="search" placeholder="이름·직위로 검색" autocomplete="off">
+      <h2>👤 성명 검색</h2>
+      <div class="sub">본인 성명을 찾아 선택하세요. 명단 전체는 표시되지 않습니다.</div>
+      <div class="search-row">
+        <input id="staffSearch" class="search" type="search" placeholder="성명 입력 (예: 이진홍)" autocomplete="off" enterkeyhint="search">
+        <button id="searchBtn" class="btn primary" type="button">🔍 검색</button>
       </div>
-      <div class="chips" id="groupChips"></div>
-      <div class="staff-list" id="staffList"><div class="empty">명단을 불러오는 중입니다…</div></div>
+      <div id="searchBox"></div>
     </div>
 
     <div class="card" id="signCard">
       <h2>✍️ 서명</h2>
-      <div class="sub" id="selInfo">위에서 본인을 선택하면 서명란과 제출 버튼이 열립니다.</div>
+      <div class="sub" id="selInfo">본인을 찾아 선택하면 서명란이 열립니다.</div>
 
-      <div class="field" id="phoneField" hidden>
-        <label for="phoneLast4">연락처 뒤 4자리 <span class="hint">· 본인 확인용</span></label>
-        <input id="phoneLast4" type="text" inputmode="numeric" maxlength="4" placeholder="예: 3256" autocomplete="off">
+      <div id="selChip" class="sel-chip" hidden>
+        <div class="who">
+          <span class="nm" id="selName">-</span>
+          <span class="rl" id="selRole">-</span>
+        </div>
+        <button id="clearSelBtn" class="btn small ghost" type="button">선택 취소</button>
       </div>
 
-      <div class="pad-wrap">
-        <div class="pad-frame">
-          <canvas id="pad" aria-label="서명란"></canvas>
-          <div class="pad-ph" id="padPh">여기에 손가락 또는 S펜으로 서명해 주세요</div>
-          <div class="locked-overlay" id="padLock" hidden>
-            🔒 위치 확인 후 서명할 수 있습니다
-            <small>만천초등학교 근처에서 다시 시도해 주세요</small>
+      <div id="signBody" hidden>
+        <div class="field" id="phoneField" hidden>
+          <label for="phoneLast4">연락처 뒤 4자리 <span class="hint">· 본인 확인용</span></label>
+          <input id="phoneLast4" type="text" inputmode="numeric" maxlength="4" placeholder="예: 3256" autocomplete="off">
+        </div>
+
+        <div class="pad-wrap">
+          <div class="pad-frame">
+            <canvas id="pad" aria-label="서명란"></canvas>
+            <div class="pad-ph" id="padPh">여기에 손가락 또는 S펜으로 서명해 주세요</div>
+            <div class="locked-overlay" id="padLock" hidden>
+              🔒 위치 확인 후 서명할 수 있습니다
+              <small>만천초등학교 근처에서 다시 시도해 주세요</small>
+            </div>
+          </div>
+          <div class="pad-tools">
+            <button id="padClear" class="btn small ghost" type="button">🧽 지우기</button>
+            <span class="grow"></span>
+            <span class="hint" style="font-size:12px;color:#9AA3B2">서명 후 제출</span>
           </div>
         </div>
-        <div class="pad-tools">
-          <button id="padClear" class="btn small ghost" type="button">🧽 지우기</button>
-          <span class="grow"></span>
-          <span class="hint" style="font-size:12px;color:#9AA3B2">서명 후 제출</span>
+
+        <div class="submit-row">
+          <button id="submitBtn" class="big-submit" type="button" disabled>서명 제출하기</button>
+          <div class="why" id="whyText">위치를 확인하고 본인을 선택해 주세요.</div>
         </div>
       </div>
 
-      <div class="submit-row">
-        <button id="submitBtn" class="big-submit" type="button" disabled>서명 제출하기</button>
-        <div class="why" id="whyText">위치를 확인하고 본인을 선택해 주세요.</div>
-      </div>
+      <div id="doneCard" class="done-card" hidden></div>
     </div>
 
     <div class="foot">
-      서명은 만천초등학교 위치에서만 기록됩니다.<br>
+      서명은 만천초등학교 위치에서 1회만 기록됩니다.<br>
       문의: 만천초등학교 행정실
     </div>
   </section>
 
-  <!-- ================= 현황 ================= -->
+  <!-- ================= 현황 (관리자 전용) ================= -->
   <section id="tab-status" hidden>
+    <div class="card" id="statusGate" hidden>
+      <h2>🔒 관리자 확인</h2>
+      <div class="sub">회람 현황과 확인서 인쇄는 관리자만 볼 수 있습니다.</div>
+      <div class="lockbox" style="margin-top:12px">
+        <input id="statusPin" class="pin-input" type="password" inputmode="numeric" maxlength="8"
+               placeholder="●●●●" autocomplete="off">
+        <button id="statusPinBtn" class="btn primary block" type="button">확인</button>
+      </div>
+      <div id="statusPinMsg" class="search-hint err" hidden></div>
+    </div>
+
+    <div id="statusBody" hidden>
     <div class="card">
       <div class="progress-top">
         <div>
@@ -456,28 +513,58 @@
         휴대폰에서는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 파일로 받을 수 있습니다. A4 세로에 맞춰 인쇄됩니다.
       </p>
     </div>
+    </div>
   </section>
 
   <!-- ================= 관리자 ================= -->
   <section id="tab-admin" hidden>
-    <div class="card">
-      <h2>🔒 관리자 잠금</h2>
+    <div class="card" id="adminLockCard">
+      <h2>🔒 관리자 확인</h2>
       <div class="sub">관리자 비밀번호를 입력하면 회람 설정과 서명 관리를 할 수 있습니다.</div>
       <div class="lockbox" style="margin-top:12px">
         <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="8"
                placeholder="●●●●" autocomplete="off">
         <button id="pinBtn" class="btn primary block" type="button">잠금 해제</button>
       </div>
+      <div id="pinMsg" class="search-hint err" hidden></div>
     </div>
 
     <div id="adminPanel" hidden>
       <div class="card">
-        <h2>📝 회람 내용</h2>
-        <div class="field"><label for="edTitle">제목</label><input id="edTitle" type="text"></div>
-        <div class="field"><label for="edMaterial">1. 회람자료</label><input id="edMaterial" type="text"></div>
-        <div class="field"><label for="edPeriod">2. 회람기간</label><input id="edPeriod" type="text"></div>
-        <div class="field"><label for="edMethod">3. 회람방법</label><input id="edMethod" type="text"></div>
-        <div class="field"><label for="edNotice">확인 문구</label><textarea id="edNotice" rows="3"></textarea></div>
+        <h2>📝 회람 제목·내용·년월일 설정</h2>
+        <div class="sub">새 회람을 돌릴 때 이 칸들만 고치면 됩니다. 고친 뒤 아래 저장 버튼을 누르세요.</div>
+
+        <div class="field">
+          <label for="edTitle">제목</label>
+          <input id="edTitle" type="text" placeholder="예: 1. 회람 확인서">
+        </div>
+        <div class="field">
+          <label for="edMaterial">회람자료</label>
+          <input id="edMaterial" type="text" placeholder="예: 산업재해 및 공무상재해 보상 신청 절차 안내">
+        </div>
+        <div class="field">
+          <label for="edPeriod">회람기간 / 년월일</label>
+          <input id="edPeriod" type="text" placeholder="예: 2026. 8. 10. ~ 2026. 8. 31.">
+          <div class="date-row">
+            <div><label for="edStart">시작일</label><input id="edStart" type="date"></div>
+            <div><label for="edEnd">종료일</label><input id="edEnd" type="date"></div>
+          </div>
+          <span class="hint line">시작일·종료일을 고르면 위 회람기간이 자동으로 채워집니다. 회람기간 칸을 직접 고쳐도 됩니다.</span>
+        </div>
+        <div class="field">
+          <label for="edMethod">회람방법</label>
+          <input id="edMethod" type="text" placeholder="예: 게시 및 공람">
+        </div>
+        <div class="field">
+          <label for="edNotice">확인 문구</label>
+          <textarea id="edNotice" rows="3" placeholder="예: 위 안내자료를 회람하였으며, 재해 발생 시 …"></textarea>
+        </div>
+
+        <div class="save-actions">
+          <button id="saveCampBtn" class="btn primary block" type="button">💾 내용만 저장</button>
+          <button id="newRoundBtn" class="btn danger block" type="button">🆕 새 회람으로 시작 (저장 + 기존 서명 초기화)</button>
+          <div class="note">‘내용만 저장’은 지금까지 모인 서명을 그대로 둡니다. 새 회람은 서명을 모두 지우고 처음부터 다시 받습니다.</div>
+        </div>
       </div>
 
       <div class="card">
@@ -505,7 +592,9 @@
           <input id="edPhone" type="checkbox">
           <label for="edPhone">연락처 뒤 4자리 확인 (본인 확인 강화)</label>
         </div>
-        <button id="saveCampBtn" class="btn primary block" style="margin-top:14px" type="button">💾 설정 저장</button>
+        <div class="note" style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.5;text-align:center">
+          위치 조건도 위의 저장 버튼으로 함께 저장됩니다.
+        </div>
       </div>
 
       <div class="card">
@@ -562,8 +651,7 @@
   var DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgyQ32KQyvOWgZIvQU6A4zqNWlhu_2AD37rhFj8TH9HoVIkPWtvcVnuYZK_Hfci5ubCw/exec';
 
   var SCHOOL_CENTER = { lat: 37.88435, lng: 127.75770 };
-  var GROUP_ORDER = ['관리·행정', '교무·늘봄', '1학년', '2학년', '3학년', '4학년', '5학년', '6학년', '전담·지원', '급식실', '기타 지원'];
-  var LS = { url: 'mc_safety_url_v1', seq: 'mc_safety_seq_v1' };
+  var LS = { url: 'mc_safety_url_v1' };
   var SS = { pin: 'mc_safety_pin_v1' };
 
   function $(id) { return document.getElementById(id); }
@@ -584,13 +672,13 @@
     loadedAt: 0,
     geo: null,           // {ok, lat, lng, dist, accuracy, error}
     geoBusy: false,
-    group: '전체',
     query: '',
     selectedSeq: null,
     unlocked: false,
     pin: ssGet(SS.pin, ''),
     statusFilter: '전체',
     adminSigFilter: '전체',
+    padSeq: null,
     drawn: false
   };
 
@@ -659,6 +747,7 @@
     BAD_SIGNATURE: '서명을 다시 해 주세요.',
     SIGNATURE_TOO_LARGE: '서명이 너무 큽니다. 지우고 조금 작게 다시 서명해 주세요.',
     PIN_MISMATCH: '비밀번호가 맞지 않습니다.',
+    PIN_NOT_SET: '서버에 관리자 비밀번호가 아직 설정되지 않았습니다. Apps Script → 프로젝트 설정 → 스크립트 속성에 ADMIN_PIN 값을 넣어 주세요. (재배포는 필요 없습니다)',
     NO_ACTIVE_CAMPAIGN: '진행 중인 회람이 없습니다.',
     LOCK_TIMEOUT: '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.',
     NOT_FOUND: '이미 지워졌거나 없는 서명입니다.',
@@ -724,10 +813,6 @@
       $('modal').addEventListener('click', backdrop);
     });
   }
-  function groupRank(g) {
-    var i = GROUP_ORDER.indexOf(g);
-    return i < 0 ? 99 : i;
-  }
 
   /* =========================================================
      탭
@@ -743,9 +828,85 @@
     ['sign', 'status', 'admin'].forEach(function (n) {
       $('tab-' + n).hidden = (n !== name);
     });
-    if (name === 'status') renderStatus();
-    if (name === 'admin') renderAdmin();
+    if (name === 'sign') renderSignArea();
+    if (name === 'status') openStatus();
+    if (name === 'admin') openAdmin();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* =========================================================
+     관리자 확인 (현황·관리자 탭은 비밀번호를 통과해야 열립니다)
+     ========================================================= */
+  var unlockBusy = null;
+
+  function showGateMsg(id, text) {
+    var el = $(id);
+    if (!el) return;
+    if (text) { el.textContent = text; el.hidden = false; }
+    else { el.textContent = ''; el.hidden = true; }
+  }
+
+  function ensureAdmin() {
+    if (state.unlocked) return Promise.resolve(true);
+    var pin = state.pin || ssGet(SS.pin, '');
+    if (!pin) return Promise.resolve(false);
+    if (unlockBusy) return unlockBusy;
+    unlockBusy = apiPost({ action: 'adminCheck', pin: pin }).then(function (r) {
+      unlockBusy = null;
+      if (r && r.ok) { state.unlocked = true; state.pin = pin; ssSet(SS.pin, pin); return true; }
+      state.pin = ''; ssSet(SS.pin, '');
+      return false;
+    }).catch(function () { unlockBusy = null; return false; });
+    return unlockBusy;
+  }
+
+  function unlockWith(pin, errId, btn) {
+    pin = String(pin || '').trim();
+    if (!pin) { showGateMsg(errId, '비밀번호를 입력해 주세요.'); return; }
+    if (btn) btn.disabled = true;
+    apiPost({ action: 'adminCheck', pin: pin }).then(function (r) {
+      if (btn) btn.disabled = false;
+      if (!r || !r.ok) throw new Error(resErr(r));
+      state.unlocked = true;
+      state.pin = pin;
+      ssSet(SS.pin, pin);
+      unlockBusy = null;
+      showGateMsg('statusPinMsg', '');
+      showGateMsg('pinMsg', '');
+      $('pinInput').value = '';
+      $('statusPin').value = '';
+      $('statusGate').hidden = true;
+      $('statusBody').hidden = false;
+      renderStatus();
+      renderAdmin();
+      toast('관리자 확인 완료', 'ok');
+    }).catch(function (err) {
+      if (btn) btn.disabled = false;
+      showGateMsg(errId, errText(err));
+    });
+  }
+
+  function renderStatusGate() {
+    $('statusGate').hidden = state.unlocked;
+    $('statusBody').hidden = !state.unlocked;
+  }
+
+  function openStatus() {
+    renderStatusGate();
+    if (state.unlocked) { renderStatus(); return; }
+    ensureAdmin().then(function (ok) {
+      if (!ok || $('tab-status').hidden) return;
+      renderStatusGate();
+      renderStatus();
+    });
+  }
+
+  function openAdmin() {
+    renderAdmin();
+    if (state.unlocked) return;
+    ensureAdmin().then(function (ok) {
+      if (ok && !$('tab-admin').hidden) renderAdmin();
+    });
   }
 
   /* =========================================================
@@ -844,67 +1005,51 @@
   }
 
   /* =========================================================
-     명단
+     성명 검색 (명단 전체를 화면에 뿌리지 않습니다)
      ========================================================= */
-  function groups() {
-    var seen = {}, out = [];
-    state.staff.forEach(function (s) {
-      if (s.group && !seen[s.group]) { seen[s.group] = true; out.push(s.group); }
-    });
-    out.sort(function (a, b) { return groupRank(a) - groupRank(b); });
-    return out;
+  function normName(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+
+  function searchResult() {
+    var q = normName(state.query);
+    if (!q) return { mode: 'idle', list: [] };
+    var exact = state.staff.filter(function (s) { return normName(s.name) === q; });
+    if (exact.length) return { mode: 'list', list: exact };
+    if (q.length < 2) return { mode: 'short', list: [] };
+    var found = state.staff.filter(function (s) { return normName(s.name).indexOf(q) >= 0; });
+    return { mode: found.length ? 'list' : 'none', list: found };
   }
-  function renderChips() {
-    var box = $('groupChips');
-    var gs = ['전체'].concat(groups());
-    var html = gs.map(function (g) {
-      var n = g === '전체' ? state.staff.length : state.staff.filter(function (s) { return s.group === g; }).length;
-      return '<button type="button" class="chip' + (state.group === g ? ' active' : '') + '" data-g="' + esc(g) + '">' +
-        esc(g) + '<span class="n">' + n + '</span></button>';
-    }).join('');
-    box.innerHTML = html;
-    Array.prototype.forEach.call(box.querySelectorAll('.chip'), function (b) {
-      b.addEventListener('click', function () {
-        state.group = b.getAttribute('data-g');
-        renderChips();
-        renderStaff();
-      });
-    });
-  }
-  function visibleStaff() {
-    var q = state.query.trim().toLowerCase();
-    return state.staff.filter(function (s) {
-      if (state.group !== '전체' && s.group !== state.group) return false;
-      if (!q) return true;
-      return (s.name + ' ' + s.role + ' ' + s.duty).toLowerCase().indexOf(q) >= 0;
-    });
-  }
-  function renderStaff() {
-    var list = $('staffList');
-    var arr = visibleStaff();
+
+  function renderSearch() {
+    var box = $('searchBox');
+    if (!box) return;
+    if (state.loadFailed) {
+      box.innerHTML = '<div class="empty">명단을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div>';
+      return;
+    }
     if (!state.staff.length) {
-      list.innerHTML = '<div class="empty">명단을 불러오지 못했습니다. 새로고침해 주세요.</div>';
+      box.innerHTML = state.loading
+        ? '<div class="empty">불러오는 중입니다…</div>'
+        : '<div class="empty">명단을 불러오지 못했습니다. 새로고침해 주세요.</div>';
       return;
     }
-    if (!arr.length) {
-      list.innerHTML = '<div class="empty">‘' + esc(state.query) + '’에 해당하는 교직원이 없습니다.</div>';
-      return;
-    }
-    list.innerHTML = arr.map(function (s) {
+    var r = searchResult();
+    if (r.mode === 'idle') { box.innerHTML = ''; return; }
+    if (r.mode === 'short') { box.innerHTML = '<div class="search-hint">성명을 두 글자 이상 입력해 주세요.</div>'; return; }
+    if (r.mode === 'none') { box.innerHTML = '<div class="empty">일치하는 성명이 없습니다.</div>'; return; }
+
+    box.innerHTML = '<div class="staff-list">' + r.list.map(function (s) {
       var signed = !!state.sigs[s.seq];
       var badge = signed ? '<span class="badge">서명완료</span>' : '';
       return '<button type="button" class="staff-item' + (state.selectedSeq === s.seq ? ' sel' : '') + '" data-seq="' + s.seq + '">' +
-        '<span class="no">' + s.seq + '</span>' +
         '<span class="who"><span class="nm">' + esc(s.name) + '</span>' +
         '<span class="rl">' + esc([s.role, s.duty].filter(Boolean).join(' · ')) + '</span></span>' +
         badge + '</button>';
-    }).join('');
-    Array.prototype.forEach.call(list.querySelectorAll('.staff-item'), function (b) {
-      b.addEventListener('click', function () {
-        selectStaff(parseInt(b.getAttribute('data-seq'), 10));
-      });
+    }).join('') + '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('.staff-item'), function (b) {
+      b.addEventListener('click', function () { selectStaff(parseInt(b.getAttribute('data-seq'), 10)); });
     });
   }
+
   function currentStaff() {
     if (!state.selectedSeq) return null;
     for (var i = 0; i < state.staff.length; i++) if (state.staff[i].seq === state.selectedSeq) return state.staff[i];
@@ -912,27 +1057,77 @@
   }
   function selectStaff(seq) {
     state.selectedSeq = seq;
-    lsSet(LS.seq, String(seq));
-    renderStaff();
-    renderSelInfo();
+    state.drawn = false;
+    renderSearch();
+    renderSignArea();
     updateGate();
   }
-  function renderSelInfo() {
+  function clearSelection() {
+    state.selectedSeq = null;
+    state.drawn = false;
+    state.padSeq = null;
+    renderSearch();
+    renderSignArea();
+    updateGate();
+  }
+
+  /* 선택한 교직원의 서명 상태에 따라 서명란 · 완료 카드를 바꿉니다(1회 서명). */
+  function renderSignArea() {
     var s = currentStaff();
+    var sig = s ? state.sigs[s.seq] : null;
+    var chip = $('selChip'), body = $('signBody'), done = $('doneCard'), info = $('selInfo');
+
+    if (chip) {
+      chip.hidden = !s;
+      if (s) {
+        $('selName').textContent = s.name;
+        $('selRole').textContent = [s.role, s.duty].filter(Boolean).join(' · ') || '교직원';
+      }
+    }
+
     if (!s) {
-      $('selInfo').textContent = '위에서 본인을 선택하면 서명란과 제출 버튼이 열립니다.';
-      $('phoneField').hidden = true;
+      if (done) done.hidden = true;
+      if (body) body.hidden = true;
+      if (info) info.textContent = '본인을 찾아 선택하면 서명란이 열립니다.';
       return;
     }
-    var already = state.sigs[s.seq];
-    var txt = '선택: ' + s.name + ' (' + (s.role || s.group || '') + ')';
-    if (already) txt += ' · 이미 서명했습니다 (' + already.signedDate + '). 다시 서명하면 새 서명으로 바뀝니다.';
-    $('selInfo').textContent = txt;
+
+    if (sig) {
+      if (body) body.hidden = true;
+      state.padSeq = null;
+      if (info) info.textContent = '이미 서명을 마친 교직원입니다.';
+      if (done) {
+        done.hidden = false;
+        done.innerHTML =
+          '<div class="big">✅ 서명이 완료되었습니다</div>' +
+          '<div class="who">' + esc(s.name) + ' · ' + esc([s.role, s.duty].filter(Boolean).join(' ') || '교직원') + '</div>' +
+          (sig.signedDate ? '<div class="dt">회람일: ' + esc(sig.signedDate) + '</div>' : '') +
+          '<div class="note">서명은 1회만 기록됩니다. 잘못 서명했거나 다시 서명해야 하면 행정실(관리자)에 알려 주세요. 관리자가 서명을 지우면 다시 서명할 수 있습니다.</div>';
+      }
+      return;
+    }
+
+    if (done) done.hidden = true;
+    if (info) info.textContent = s.name + ' 님으로 서명합니다. 서명란에 서명하고 제출해 주세요.';
+    if (body) {
+      var wasHidden = body.hidden;
+      body.hidden = false;
+      if (wasHidden || state.padSeq !== s.seq) {
+        state.padSeq = s.seq;
+        setupPad();
+      }
+    }
     $('phoneField').hidden = !(state.campaign && state.campaign.requirePhoneLast4);
   }
+
   function updateSubmit() {
     var btn = $('submitBtn'), why = $('whyText');
     var s = currentStaff();
+    if (s && state.sigs[s.seq]) {
+      btn.disabled = true;
+      why.textContent = '이미 서명이 완료된 교직원입니다.';
+      return;
+    }
     var reasons = [];
     if (!scriptUrl()) reasons.push('서버를 연결해 주세요');
     if (!state.campaign) reasons.push(state.loadFailed ? '서버 연결을 확인해 주세요' : '회람 정보를 불러오는 중');
@@ -1049,7 +1244,7 @@
       $('setupBar').hidden = false;
       $('setupUrl').value = '';
       setGeoBox('warn', '서버 연결이 필요합니다', '관리자에게 받은 /exec 주소를 위에 넣어 주세요.');
-      $('staffList').innerHTML = '<div class="empty">서버를 연결하면 명단이 나옵니다.</div>';
+      $('searchBox').innerHTML = '<div class="empty">서버를 연결하면 성명을 찾을 수 있습니다.</div>';
       $('connChip').classList.remove('on');
       $('connChip').querySelector('span').textContent = '미연결';
       updateSubmit();
@@ -1059,7 +1254,7 @@
     state.loading = true;
     updateSubmit();
     if (!opts.silent) {
-      $('staffList').innerHTML = '<div class="empty">명단을 불러오는 중입니다…</div>';
+      $('searchBox').innerHTML = '<div class="empty">불러오는 중입니다…</div>';
     }
     return apiPost({ action: 'state' })
       .then(function (r) {
@@ -1080,7 +1275,7 @@
         $('connChip').classList.remove('on');
         $('connChip').querySelector('span').textContent = '연결 실패';
         if (!opts.silent) {
-          $('staffList').innerHTML = '<div class="empty">' + esc(errText(err)) + '</div>';
+          $('searchBox').innerHTML = '<div class="empty">' + esc(errText(err)) + '</div>';
           toast(errText(err), 'err', 3600);
         }
         setGeoBox('warn', '서버에 연결하지 못했습니다', '인터넷 연결과 서버 주소를 확인해 주세요.');
@@ -1095,19 +1290,13 @@
     if (state.selectedSeq && !state.staff.some(function (s) { return s.seq === state.selectedSeq; })) {
       state.selectedSeq = null;
     }
-    if (!state.selectedSeq) {
-      var remembered = parseInt(lsGet(LS.seq, ''), 10);
-      if (remembered && state.staff.some(function (s) { return s.seq === remembered; })) state.selectedSeq = remembered;
-    }
   }
   function renderAll() {
     renderDoc();
-    renderChips();
-    renderStaff();
-    renderSelInfo();
+    renderSearch();
+    renderSignArea();
     renderGeo();
-    renderStatus();
-    if (state.unlocked) fillAdminForm();
+    if (state.unlocked) { renderStatus(); fillAdminForm(); }
     updateSubmit();
   }
   function renderDoc() {
@@ -1178,6 +1367,7 @@
   $('submitBtn').addEventListener('click', function () {
     var s = currentStaff();
     if (!s) { toast('본인을 먼저 선택해 주세요.', 'err'); return; }
+    if (state.sigs[s.seq]) { toast('이미 서명을 마친 교직원입니다. 다시 서명할 수 없습니다.', 'err', 3200); return; }
     if (!inside()) { toast('만천초등학교 위치에서만 서명할 수 있습니다.', 'err'); return; }
     var sig = signatureDataUrl();
     if (!sig) { toast('서명을 먼저 해 주세요.', 'err'); return; }
@@ -1198,10 +1388,11 @@
         throw new Error(resErr(r));
       }
       if (r.signature) state.sigs[r.signature.seq] = r.signature;
-      setupPad();
-      renderStaff(); renderSelInfo(); renderStatus();
-      toast(r.updated ? '서명을 새로 저장했습니다.' : '서명이 저장되었습니다. 감사합니다.', 'ok', 3000);
-      updateSubmit();
+      state.drawn = false;
+      renderSearch();
+      renderSignArea();
+      if (state.unlocked) renderStatus();
+      toast('서명이 완료되었습니다. 감사합니다.', 'ok', 3200);
     }).catch(function (err) {
       btn.textContent = '서명 제출하기';
       updateSubmit();
@@ -1253,10 +1444,34 @@
      관리자
      ========================================================= */
   function renderAdmin() {
+    $('adminLockCard').hidden = state.unlocked;
     $('adminPanel').hidden = !state.unlocked;
-    $('pinInput').value = '';
     if (state.unlocked) fillAdminForm();
+    else $('pinInput').value = '';
   }
+
+  /* ---- 년월일 도우미 ---- */
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtPeriodDate(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+    if (!m) return '';
+    return m[1] + '. ' + parseInt(m[2], 10) + '. ' + parseInt(m[3], 10) + '.';
+  }
+  function parsePeriodDates(txt) {
+    var re = /(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/g, out = [], m;
+    while ((m = re.exec(String(txt || ''))) !== null && out.length < 2) {
+      var mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) out.push(m[1] + '-' + p2(mo) + '-' + p2(d));
+    }
+    return out;
+  }
+  function syncPeriodFromDates() {
+    var s = fmtPeriodDate($('edStart').value);
+    var e = fmtPeriodDate($('edEnd').value);
+    if (!s && !e) return;
+    $('edPeriod').value = e ? (s + ' ~ ' + e) : (s + ' ~ ');
+  }
+
   function fillAdminForm() {
     var c = state.campaign || {};
     $('edTitle').value = c.title || '';
@@ -1264,6 +1479,9 @@
     $('edPeriod').value = c.period || '';
     $('edMethod').value = c.method || '';
     $('edNotice').value = c.noticeText || '';
+    var ds = parsePeriodDates(c.period);
+    $('edStart').value = ds[0] || '';
+    $('edEnd').value = ds[1] || '';
     $('edLat').value = (c.lat === null || c.lat === undefined) ? '' : c.lat;
     $('edLng').value = (c.lng === null || c.lng === undefined) ? '' : c.lng;
     var r = String(Number(c.radiusM || 0));
@@ -1317,23 +1535,13 @@
   }
 
   $('pinBtn').addEventListener('click', function () {
-    var pin = ($('pinInput').value || '').trim();
-    if (!pin) { toast('비밀번호를 입력해 주세요.', 'err'); return; }
-    $('pinBtn').disabled = true;
-    apiPost({ action: 'adminCheck', pin: pin }).then(function (r) {
-      $('pinBtn').disabled = false;
-      if (!r || !r.ok) throw new Error(resErr(r));
-      state.unlocked = true;
-      state.pin = pin;
-      ssSet(SS.pin, pin);
-      renderAdmin();
-      toast('관리자 잠금을 풀었습니다.', 'ok');
-    }).catch(function (err) {
-      $('pinBtn').disabled = false;
-      toast(errText(err), 'err', 3200);
-    });
+    unlockWith($('pinInput').value, 'pinMsg', $('pinBtn'));
   });
   $('pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pinBtn').click(); });
+  $('statusPinBtn').addEventListener('click', function () {
+    unlockWith($('statusPin').value, 'statusPinMsg', $('statusPinBtn'));
+  });
+  $('statusPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('statusPinBtn').click(); });
 
   $('setHereBtn').addEventListener('click', function () {
     if (!state.geo || !state.geo.ok) { requestGeo(); toast('위치를 확인하는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
@@ -1346,30 +1554,84 @@
     $('edLng').value = SCHOOL_CENTER.lng;
   });
 
-  $('saveCampBtn').addEventListener('click', function () {
+  $('edStart').addEventListener('change', syncPeriodFromDates);
+  $('edEnd').addEventListener('change', syncPeriodFromDates);
+
+  function campaignBody() {
     var body = {
       action: 'adminSaveCampaign',
       pin: state.pin,
-      title: $('edTitle').value,
-      material: $('edMaterial').value,
-      period: $('edPeriod').value,
-      method: $('edMethod').value,
-      noticeText: $('edNotice').value,
+      title: ($('edTitle').value || '').trim(),
+      material: ($('edMaterial').value || '').trim(),
+      period: ($('edPeriod').value || '').trim(),
+      method: ($('edMethod').value || '').trim(),
+      noticeText: $('edNotice').value || '',
       radiusM: $('edRadius').value,
       requirePhoneLast4: $('edPhone').checked
     };
     if ($('edLat').value.trim() !== '') body.lat = $('edLat').value.trim();
     if ($('edLng').value.trim() !== '') body.lng = $('edLng').value.trim();
-    $('saveCampBtn').disabled = true;
-    apiPost(body).then(function (r) {
-      $('saveCampBtn').disabled = false;
+    return body;
+  }
+
+  function saveCampaign() {
+    var body = campaignBody();
+    if (!body.title) {
+      toast('제목을 입력해 주세요.', 'err', 3000);
+      $('edTitle').focus();
+      return Promise.resolve(false);
+    }
+    return apiPost(body).then(function (r) {
       if (!r || !r.ok) throw new Error(resErr(r));
       if (r.campaign) state.campaign = r.campaign;
-      renderAll();
-      toast('설정을 저장했습니다.', 'ok');
+      renderDoc();
+      renderGeo();
+      updateGate();
+      renderAdminSigs();
+      toast('저장했습니다. 교직원 화면에도 바로 반영됩니다.', 'ok', 3200);
+      return true;
     }).catch(function (err) {
-      $('saveCampBtn').disabled = false;
-      toast(errText(err), 'err', 3600);
+      toast(errText(err), 'err', 4000);
+      return false;
+    });
+  }
+
+  $('saveCampBtn').addEventListener('click', function () {
+    var btn = $('saveCampBtn');
+    btn.disabled = true;
+    saveCampaign().then(function () { btn.disabled = false; });
+  });
+
+  /* 새 회람: 지금 내용으로 저장한 뒤 기존 서명을 모두 지웁니다. */
+  $('newRoundBtn').addEventListener('click', function () {
+    var n = Object.keys(state.sigs).length;
+    confirmBox('새 회람으로 시작',
+      '지금 적은 제목·기간으로 저장하고, 기존 서명 ' + n + '건을 모두 지웁니다. 되돌릴 수 없습니다.',
+      '새로 시작').then(function (yes) {
+      if (!yes) return;
+      var btn = $('newRoundBtn');
+      btn.disabled = true;
+      saveCampaign().then(function (ok) {
+        if (!ok) { btn.disabled = false; return; }
+        apiPost({ action: 'adminResetSignatures', pin: state.pin }).then(function (r) {
+          btn.disabled = false;
+          if (!r || !r.ok) throw new Error(resErr(r));
+          state.sigs = {};
+          state.selectedSeq = null;
+          state.drawn = false;
+          state.query = '';
+          $('staffSearch').value = '';
+          renderSearch();
+          renderSignArea();
+          renderStatus();
+          renderAdminSigs();
+          updateSubmit();
+          toast('새 회람을 시작했습니다. 기존 서명 ' + (r.removed === undefined ? n : r.removed) + '건을 지웠습니다.', 'ok', 4600);
+        }).catch(function (err) {
+          btn.disabled = false;
+          toast(errText(err), 'err', 4200);
+        });
+      });
     });
   });
 
@@ -1379,7 +1641,10 @@
       apiPost({ action: 'adminResetSignatures', pin: state.pin }).then(function (r) {
         if (!r || !r.ok) throw new Error(resErr(r));
         state.sigs = {};
+        state.selectedSeq = null;
+        state.drawn = false;
         renderAll();
+        renderStatusGate();
         toast(r.removed + '건을 지웠습니다.', 'ok');
       }).catch(function (err) { toast(errText(err), 'err', 3600); });
     });
@@ -1390,6 +1655,8 @@
     state.pin = '';
     ssSet(SS.pin, '');
     renderAdmin();
+    renderStatusGate();
+    if (!$('tab-status').hidden) openStatus();
     toast('관리자 잠금을 다시 걸었습니다.');
   });
 
@@ -1445,8 +1712,17 @@
   });
   $('staffSearch').addEventListener('input', function () {
     state.query = $('staffSearch').value || '';
-    renderStaff();
+    renderSearch();
   });
+  $('staffSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('searchBtn').click(); }
+  });
+  $('searchBtn').addEventListener('click', function () {
+    state.query = $('staffSearch').value || '';
+    renderSearch();
+    if (searchResult().mode === 'none') toast('일치하는 성명이 없습니다.', 'err', 2600);
+  });
+  $('clearSelBtn').addEventListener('click', function () { clearSelection(); });
 
   /* =========================================================
      시작
