@@ -424,6 +424,32 @@
   .qr-zoom-card .cap{font-size:13.5px;font-weight:800;color:var(--navy);margin:10px 0 2px;line-height:1.45;word-break:keep-all}
   .qr-zoom-card .url{font-size:10.5px;color:var(--muted);word-break:break-all;margin-bottom:12px}
 
+  /* ---------- 회람 선택 (여러 회람) ---------- */
+  .camp-bar{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px;
+  }
+  .camp-bar .cap{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:7px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .camp-bar .cap b{color:var(--navy);font-weight:900}
+  .camp-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .camp-chip{
+    flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+    border:1.5px solid var(--line);background:#F8FAFD;color:var(--ink-2);
+    border-radius:12px;padding:7px 11px;font-size:13px;font-weight:800;line-height:1.25;
+    max-width:230px;text-align:left;
+  }
+  .camp-chip .tt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+  .camp-chip .nn{font-size:11px;font-weight:700;color:var(--muted)}
+  .camp-chip.active{border-color:var(--navy);background:#EEF3FB;color:var(--navy);box-shadow:0 1px 0 rgba(18,56,107,.08)}
+  .camp-chip.active .nn{color:var(--navy-2)}
+  .camp-now{font-size:12.5px;font-weight:800;color:var(--navy);margin-bottom:3px;line-height:1.35;word-break:keep-all}
+  .camp-admin{display:flex;flex-direction:column;gap:8px;margin:2px 0 14px;padding:11px 12px;border:1px dashed #C9D6E8;border-radius:12px;background:#F8FAFD}
+  .camp-admin label{font-size:12px;font-weight:800;color:var(--ink-2)}
+  .camp-admin select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-weight:700;color:var(--ink)}
+  .camp-admin .row{display:flex;gap:8px;flex-wrap:wrap}
+  .camp-admin .hint{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .camp-new-badge{display:inline-block;font-size:11.5px;font-weight:800;color:var(--warn);background:var(--warn-bg);border:1px solid #F1DFAE;border-radius:999px;padding:3px 9px}
+
 </style>
 </head>
 <body>
@@ -446,6 +472,13 @@
 </nav>
 
 <main>
+
+  <!-- ================= 회람 선택 (여러 회람 중 하나) ================= -->
+  <div id="campaignBar" class="camp-bar" hidden>
+    <div class="cap"><b>📑 회람 선택</b><span>· 제목을 누르면 그 회람으로 바로 바뀝니다(QR코드도 회람마다 다름)</span></div>
+    <div class="camp-chips" id="campChips" role="tablist" aria-label="회람 선택"></div>
+  </div>
+
   <!-- ================= 서명하기 ================= -->
   <section id="tab-sign">
 
@@ -592,6 +625,7 @@
       <div class="progress-top">
         <div>
           <h2>📋 회람 현황</h2>
+          <div class="camp-now" id="statusCampName" hidden></div>
           <div class="sub" id="statusSub">명단을 불러오는 중입니다…</div>
         </div>
         <div class="progress-num"><span id="doneNum">0</span><small id="doneTotal">/ 0명</small></div>
@@ -630,6 +664,18 @@
       <div class="card">
         <h2>📝 회람 제목·내용·년월일 설정</h2>
         <div class="sub">새 회람을 돌릴 때 이 칸들만 고치면 됩니다. 고친 뒤 아래 저장 버튼을 누르세요.</div>
+
+        <div class="camp-admin">
+          <label for="edCampSel">편집할 회람</label>
+          <select id="edCampSel"></select>
+          <div class="row">
+            <button id="edCampAdd" class="btn small primary" type="button">➕ 새 회람 추가</button>
+            <button id="edCampCancelNew" class="btn small ghost" type="button" hidden>추가 취소</button>
+          </div>
+          <div id="edCampNewBadge" class="camp-new-badge" hidden>새 회람을 만드는 중입니다</div>
+          <div class="hint" id="edCampHint">회람을 고르면 그 회람의 제목·내용을 고칠 수 있습니다. ‘➕ 새 회람 추가’는 지금 회람은 그대로 두고 새 회람을 하나 더 만듭니다(회람마다 QR코드가 따로 생깁니다).</div>
+          <div id="edCampMsg" class="search-hint err" hidden></div>
+        </div>
 
         <div class="field">
           <label for="edTitle">제목</label>
@@ -878,9 +924,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
      상태
      ========================================================= */
   var state = {
-    campaign: null,
+    campaign: null,       // 지금 선택된 회람
+    campaignId: '',       // 지금 선택된 회람 id
+    campaigns: [],        // 서버가 준 모든 회람
+    sigsAll: {},          // campaignId -> { seq -> signature }
+    serverVersion: '',    // 서버 Code.gs 버전
+    multiCampaign: false, // 서버가 다중 회람(v1.2.0+)을 아는지
+    adminNewCampaign: false, // 관리자: 새 회람 입력 중인지
     staff: [],
-    sigs: {},            // seq -> signature
+    sigs: {},            // seq -> signature (지금 선택된 회람)
     loading: false,
     loadFailed: false,
     loadedAt: 0,
@@ -899,6 +951,116 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     urlNameApplied: false, // URL ?name= 자동 조회를 이미 했는지
     nameMiss: false        // ?name= 이름이 명단에 없을 때 안내 문구
   };
+
+  /* =========================================================
+     여러 회람 — 목록 · 선택 · 회람별 서명
+     ========================================================= */
+  function verAtLeast(v, want) {
+    var a = String(v || '').split('.'), b = String(want || '').split('.');
+    for (var i = 0; i < Math.max(a.length, b.length); i++) {
+      var x = parseInt(a[i], 10) || 0, y = parseInt(b[i], 10) || 0;
+      if (x !== y) return x > y;
+    }
+    return true;
+  }
+  function findCampaign(cid) {
+    var id = String(cid || '');
+    if (!id) return null;
+    for (var i = 0; i < state.campaigns.length; i++) {
+      if (String(state.campaigns[i].campaignId || '') === id) return state.campaigns[i];
+    }
+    return null;
+  }
+  function activeCampaigns() {
+    return state.campaigns.filter(function (c) { return !!c.active; });
+  }
+  /* 회람별 서명 묶음 — state.sigs 와 같은 객체를 돌려줍니다(한쪽을 고치면 같이 바뀜). */
+  function campaignSigs(cid) {
+    var k = String(cid || '');
+    if (!k) return {};
+    if (!state.sigsAll[k]) state.sigsAll[k] = {};
+    return state.sigsAll[k];
+  }
+  function signedCount(cid) { return Object.keys(campaignSigs(cid)).length; }
+  function resetCurrentSigs() {
+    var cid = String(state.campaignId || '');
+    if (!cid) { state.sigs = {}; return; }
+    state.sigsAll[cid] = {};
+    state.sigs = state.sigsAll[cid];
+  }
+  function urlCampaignParam() {
+    var raw = '';
+    try {
+      raw = new URLSearchParams(String(location.search || '')).get('c') || '';
+    } catch (e) {
+      var m = /[?&]c=([^&]*)/.exec(String(location.search || ''));
+      if (m) { try { raw = decodeURIComponent(m[1]); } catch (e2) { raw = m[1]; } }
+    }
+    return String(raw || '').trim();
+  }
+  /* 주소창의 ?c= 를 지금 회람으로 맞춥니다(새로고침·링크 공유 시 같은 회람). */
+  function syncUrlCampaign(cid) {
+    try {
+      if (!window.history || !history.replaceState) return;
+      var u = new URL(location.href);
+      if (cid) u.searchParams.set('c', String(cid));
+      else u.searchParams.delete('c');
+      history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
+    } catch (e) {}
+  }
+  /* 선택된 회람을 state.campaign / state.sigs 에 반영합니다. */
+  function applyCampaign(cid, opts) {
+    opts = opts || {};
+    var c = findCampaign(cid);
+    var prev = String(state.campaignId || '');
+    state.campaignId = c ? String(c.campaignId) : '';
+    state.campaign = c || null;
+    state.sigs = state.campaignId ? campaignSigs(state.campaignId) : {};
+    if (opts.resetSelection || (prev && prev !== state.campaignId)) {
+      state.selectedSeq = null;
+      state.drawn = false;
+      state.padSeq = null;
+    }
+    if (opts.updateUrl) syncUrlCampaign(state.campaignId);
+  }
+  /* 회람 제목 칩을 눌렀을 때 — 서버를 다시 부르지 않고 그 회람으로 전환합니다. */
+  function selectCampaign(cid) {
+    cid = String(cid || '');
+    var c = findCampaign(cid);
+    if (!c) return false;
+    if (cid === String(state.campaignId || '')) { renderCampaignBar(); return true; }
+    applyCampaign(cid, { resetSelection: true, updateUrl: true });
+    state.urlNameApplied = false;   // 새 회람에서 ?name= 자동 조회를 다시 적용
+    state.nameMiss = false;
+    if ($('staffSearch')) state.query = $('staffSearch').value || state.query || '';
+    applyUrlName();
+    renderAll();
+    toast('회람을 바꿨습니다: ' + (c.title || cid), 'ok', 2400);
+    return true;
+  }
+  function renderCampaignBar() {
+    var bar = $('campaignBar'), box = $('campChips');
+    if (!bar || !box) return;
+    var list = activeCampaigns();
+    if (!list.length) { bar.hidden = true; box.innerHTML = ''; return; }
+    var total = state.staff.length;
+    var cur = String(state.campaignId || '');
+    bar.hidden = false;
+    box.innerHTML = list.map(function (c) {
+      var cid = String(c.campaignId || '');
+      var n = signedCount(cid);
+      var cnt = total ? (n + '/' + total + '명') : (n + '명');
+      var on = cid === cur;
+      return '<button type="button" role="tab" class="camp-chip' + (on ? ' active' : '') + '"' +
+        ' data-camp="' + esc(cid) + '" aria-selected="' + (on ? 'true' : 'false') + '"' +
+        ' title="' + esc(c.title || cid) + '">' +
+        '<span class="tt">' + esc(c.title || '회람') + '</span>' +
+        '<span class="nn">' + esc(cnt) + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-camp]'), function (b) {
+      b.addEventListener('click', function () { selectCampaign(b.getAttribute('data-camp')); });
+    });
+  }
 
   /* =========================================================
      서버 연결
@@ -1270,7 +1432,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function qrUrlFor(name) {
     var n = String(name || '').trim();
-    return n ? (APP_BASE_URL + '?name=' + encodeURIComponent(n)) : APP_BASE_URL;
+    var cid = String(state.campaignId || (state.campaign && state.campaign.campaignId) || '');
+    var q = [];
+    if (cid) q.push('c=' + encodeURIComponent(cid));
+    if (n) q.push('name=' + encodeURIComponent(n));
+    return APP_BASE_URL + (q.length ? ('?' + q.join('&')) : '');
   }
   function exactStaffByName(name) {
     var q = normName(name);
@@ -1331,6 +1497,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (src) saveSign.href = src;
       saveSign.setAttribute('download', name ? ('만천초_회람서명_QR_' + name + '.png') : '만천초_회람서명_QR.png');
       saveSign.setAttribute('data-qr-url', url);
+    }
+    // ⚙️ 관리자 탭의 접속용 QR도 지금 회람 주소를 가리킵니다.
+    var adminQr = $('qrImg');
+    if (adminQr) {
+      setQrImg(adminQr, url, src);
+      adminQr.setAttribute('data-qr-url', url);
+    }
+    var adminSave = document.querySelector('#tab-admin a[download]');
+    if (adminSave) {
+      if (src) adminSave.href = src;
+      adminSave.setAttribute('data-qr-url', url);
     }
   }
   /* ?name=...으로 넘어온 PC 화면 상단의 큰 QR 안내 배너 (640px 이상에서만 보임) */
@@ -1680,16 +1857,50 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
   }
   function applyState(r) {
-    state.campaign = r.campaign || null;
+    state.serverVersion = String(r.version || '');
+    state.multiCampaign = verAtLeast(state.serverVersion, '1.2.0');
+
+    // 회람 목록 — 새 서버는 campaigns[], 옛 서버(v1.1.0)는 campaign 하나만 줍니다.
+    var list = [];
+    if (Array.isArray(r.campaigns)) {
+      list = r.campaigns.filter(function (c) { return c && c.campaignId; });
+    } else if (r.campaign && r.campaign.campaignId) {
+      list = [r.campaign];
+    }
+    state.campaigns = list;
+
     state.staff = Array.isArray(r.staff) ? r.staff.slice().sort(function (a, b) { return a.seq - b.seq; }) : [];
-    state.sigs = {};
-    (r.signatures || []).forEach(function (s) { state.sigs[s.seq] = s; });
+
+    // 서명 — campaignId 별로 나누어 담습니다.
+    var fallbackCid = (r.campaign && r.campaign.campaignId) || '';
+    state.sigsAll = {};
+    (r.signatures || []).forEach(function (s) {
+      if (!s) return;
+      var cid = String(s.campaignId || fallbackCid || '');
+      if (!cid) return;
+      campaignSigs(cid)[s.seq] = s;
+    });
+
+    // 어떤 회람을 열지 — 주소의 ?c= → 지금 보던 회람 → 서버의 진행 중 회람 → 첫 활성 회람
+    var prev = String(state.campaignId || '');
+    var want = urlCampaignParam();
+    if (want && !findCampaign(want)) want = '';
+    if (!want && prev && findCampaign(prev)) want = prev;
+    if (!want && fallbackCid && findCampaign(fallbackCid)) want = fallbackCid;
+    if (!want) {
+      var act = activeCampaigns()[0];
+      want = act ? String(act.campaignId) : '';   // 진행 중인 회람이 없으면 아무것도 열지 않습니다
+    }
+    var sameAsBefore = String(want) === prev;
+    applyCampaign(want, { resetSelection: !sameAsBefore });
+
     if (state.selectedSeq && !state.staff.some(function (s) { return s.seq === state.selectedSeq; })) {
       state.selectedSeq = null;
     }
   }
   function renderAll() {
     deviceLockRec();
+    renderCampaignBar();
     renderDoc();
     renderSearch();
     renderSignArea();
@@ -1703,6 +1914,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var c = state.campaign;
     if (!c) { $('docHead').hidden = true; return; }
     $('docHead').hidden = false;
+    var kicker = $('docHead').querySelector('.kicker');
+    if (kicker) kicker.textContent = c.active ? '만천초등학교 · 회람' : '만천초등학교 · 마감된 회람';
     $('docTitle').textContent = c.title || '회람 확인서';
     $('docMaterial').textContent = c.material || '-';
     $('docPeriod').textContent = c.period || '-';
@@ -1716,6 +1929,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderStatus() {
     var total = state.staff.length;
     var done = Object.keys(state.sigs).length;
+    var cn = $('statusCampName');
+    if (cn) {
+      if (state.campaign) {
+        cn.hidden = false;
+        cn.textContent = '회람: ' + (state.campaign.title || state.campaign.campaignId || '');
+      } else {
+        cn.hidden = true;
+        cn.textContent = '';
+      }
+    }
     $('doneNum').textContent = done;
     $('doneTotal').textContent = '/ ' + total + '명';
     $('progressBar').style.width = total ? Math.round(done / total * 100) + '%' : '0%';
@@ -1774,6 +1997,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!sig) { toast('서명을 먼저 해 주세요.', 'err'); return; }
 
     var body = { action: 'sign', seq: s.seq, sigDataUrl: sig };
+    if (state.campaignId) body.campaignId = state.campaignId;
     if (radius() > 0 && state.geo && state.geo.ok) { body.lat = state.geo.lat; body.lng = state.geo.lng; }
     if (state.campaign && state.campaign.requirePhoneLast4) {
       body.phoneLast4 = ($('phoneLast4').value || '').replace(/[^0-9]/g, '');
@@ -1836,7 +2060,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<div class="p-school">만천초등학교</div>' +
           '<div class="p-title">' + esc(c.title || '회람 확인서') + '</div>' +
         '</div>' +
-        '<div class="p-qr"><img alt="모바일 서명 QR" src="' + (QR_APP_SRC || '') + '"><span>모바일 서명</span></div>' +
+        '<div class="p-qr"><img alt="모바일 서명 QR" src="' + (makeQrPng(qrUrlFor('')) || QR_APP_SRC || '') + '"><span>모바일 서명</span></div>' +
       '</div>' +
       '<div class="p-meta">' +
         '<div><b>1. 회람자료 :</b> ' + esc(c.material || '') + '</div>' +
@@ -1889,6 +2113,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   function fillAdminForm() {
+    fillCampaignSelect();
+    if (state.adminNewCampaign) return;   // 새 회람 입력 중에는 입력값을 덮지 않습니다
     var c = state.campaign || {};
     $('edTitle').value = c.title || '';
     $('edMaterial').value = c.material || '';
@@ -1918,9 +2144,60 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('shareLink').textContent = scriptUrl() ? link : '서버 주소를 먼저 넣어 주세요.';
     $('connUrl').value = scriptUrl();
   }
+
+  /* ---- 회람 고르기 · 새 회람 추가 ---- */
+  function fillCampaignSelect() {
+    var sel = $('edCampSel');
+    if (!sel) return;
+    var cur = state.adminNewCampaign ? '__new__' : String(state.campaignId || '');
+    var opts = state.campaigns.map(function (c) {
+      var cid = String(c.campaignId || '');
+      return '<option value="' + esc(cid) + '">' +
+        esc((c.title || '회람') + (c.active ? '' : ' (마감)')) + '</option>';
+    });
+    if (state.adminNewCampaign) opts.push('<option value="__new__">➕ 새 회람 (아직 저장 안 됨)</option>');
+    sel.innerHTML = opts.join('');
+    if (cur) sel.value = cur;
+    if ($('edCampNewBadge')) $('edCampNewBadge').hidden = !state.adminNewCampaign;
+    if ($('edCampCancelNew')) $('edCampCancelNew').hidden = !state.adminNewCampaign;
+    if ($('saveCampBtn')) $('saveCampBtn').textContent = state.adminNewCampaign ? '💾 새 회람 저장' : '💾 내용만 저장';
+    if ($('newRoundBtn')) $('newRoundBtn').hidden = !!state.adminNewCampaign;
+  }
+
+  function startNewCampaign() {
+    if (!state.multiCampaign) {
+      showGateMsg('edCampMsg', '서버(Apps Script)가 아직 새 버전이 아닙니다. 시트의 Apps Script에 새 Code.gs(v1.2.0)를 붙여 넣고 [배포 → 배포 관리 → 편집(연필) → 버전: 새 버전 → 배포]하면 새 회람을 추가할 수 있습니다.');
+      toast('서버를 새 버전(v1.2.0)으로 다시 배포하면 새 회람을 추가할 수 있습니다.', 'err', 5200);
+      return;
+    }
+    state.adminNewCampaign = true;
+    showGateMsg('edCampMsg', '');
+    $('edTitle').value = '';
+    $('edMaterial').value = '';
+    $('edPeriod').value = '';
+    $('edMethod').value = '게시 및 공람';
+    $('edNotice').value = '';
+    $('edStart').value = '';
+    $('edEnd').value = '';
+    $('edLat').value = SCHOOL_CENTER.lat;
+    $('edLng').value = SCHOOL_CENTER.lng;
+    $('edRadius').value = '200';
+    $('edPhone').checked = false;
+    fillCampaignSelect();
+    try { $('edTitle').focus(); } catch (e) {}
+    toast('새 회람 제목·기간을 적고 [💾 새 회람 저장]을 누르세요.', 'ok', 3600);
+  }
+
+  function cancelNewCampaign() {
+    state.adminNewCampaign = false;
+    showGateMsg('edCampMsg', '');
+    fillAdminForm();
+  }
+
   function renderAdminSigs() {
     var done = Object.keys(state.sigs).length;
-    $('adminSigSub').textContent = '서명 완료 ' + done + ' / ' + state.staff.length + '명';
+    var t = state.campaign ? (state.campaign.title || '') : '';
+    $('adminSigSub').textContent = (t ? '[' + t + '] ' : '') + '서명 완료 ' + done + ' / ' + state.staff.length + '명';
     var signed = state.staff.filter(function (s) { return !!state.sigs[s.seq]; });
     if (!signed.length) {
       $('adminSigList').innerHTML = '<div class="empty">아직 서명이 없습니다.</div>';
@@ -1939,7 +2216,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var s = state.staff.filter(function (x) { return x.seq === seq; })[0] || { name: '' };
         confirmBox('서명 삭제', s.name + ' 님의 서명을 지웁니다. 계속할까요?', '삭제').then(function (yes) {
           if (!yes) return;
-          apiPost({ action: 'adminDeleteSignature', pin: state.pin, seq: seq })
+          apiPost({ action: 'adminDeleteSignature', pin: state.pin, seq: seq, campaignId: state.campaignId })
             .then(function (r) {
               if (!r || !r.ok) throw new Error(resErr(r));
               delete state.sigs[seq];
@@ -2061,6 +2338,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!isAdd) {
       body.seq = staffEditSeq;
       body.clearSignature = $('stClearSig').checked;
+      if (body.clearSignature && state.campaignId) body.campaignId = state.campaignId;
     }
     var btn = $('stSave');
     btn.disabled = true;
@@ -2135,6 +2413,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $('edStart').addEventListener('change', syncPeriodFromDates);
   $('edEnd').addEventListener('change', syncPeriodFromDates);
 
+  /* 회람 선택 드롭다운 · 새 회람 추가 버튼 */
+  $('edCampSel').addEventListener('change', function () {
+    var v = $('edCampSel').value;
+    if (v === '__new__') { startNewCampaign(); return; }
+    state.adminNewCampaign = false;
+    showGateMsg('edCampMsg', '');
+    if (v && v !== state.campaignId && findCampaign(v)) {
+      applyCampaign(v, { resetSelection: true, updateUrl: true });
+      state.urlNameApplied = false;
+      renderAll();
+      toast('회람을 바꿨습니다: ' + ((findCampaign(v) || {}).title || v), 'ok', 2400);
+    } else {
+      fillAdminForm();
+    }
+  });
+  $('edCampAdd').addEventListener('click', startNewCampaign);
+  $('edCampCancelNew').addEventListener('click', cancelNewCampaign);
+
   function campaignBody() {
     var body = {
       action: 'adminSaveCampaign',
@@ -2147,6 +2443,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       radiusM: $('edRadius').value,
       requirePhoneLast4: $('edPhone').checked
     };
+    if (state.adminNewCampaign) body.create = true;          // ➕ 새 회람 추가
+    else if (state.campaignId) body.campaignId = state.campaignId;  // 지금 고치는 회람
     if ($('edLat').value.trim() !== '') body.lat = $('edLat').value.trim();
     if ($('edLng').value.trim() !== '') body.lng = $('edLng').value.trim();
     return body;
@@ -2154,22 +2452,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function saveCampaign() {
     var body = campaignBody();
+    var creating = !!body.create;
     if (!body.title) {
       toast('제목을 입력해 주세요.', 'err', 3000);
       $('edTitle').focus();
       return Promise.resolve(false);
     }
+    showGateMsg('edCampMsg', '');
     return apiPost(body).then(function (r) {
       if (!r || !r.ok) throw new Error(resErr(r));
-      if (r.campaign) state.campaign = r.campaign;
-      renderDoc();
-      renderGeo();
-      updateGate();
-      renderAdminSigs();
-      toast('저장했습니다. 교직원 화면에도 바로 반영됩니다.', 'ok', 3200);
+      // 서버가 회람 목록을 돌려주면 그대로 반영합니다.
+      if (Array.isArray(r.campaigns) && r.campaigns.length) {
+        state.campaigns = r.campaigns;
+      } else if (r.campaign) {
+        var idx = -1;
+        state.campaigns.forEach(function (c, i) { if (String(c.campaignId) === String(r.campaign.campaignId)) idx = i; });
+        if (idx >= 0) state.campaigns[idx] = r.campaign;
+        else state.campaigns.push(r.campaign);
+      }
+      state.adminNewCampaign = false;
+      if (r.campaign) {
+        applyCampaign(r.campaign.campaignId, { resetSelection: true, updateUrl: true });
+      }
+      state.urlNameApplied = false;
+      renderAll();
+      if (state.unlocked) renderStatus();
+      if (creating) {
+        toast('새 회람을 만들었습니다. 이 회람 전용 QR코드가 새로 만들어졌습니다.', 'ok', 4200);
+      } else {
+        toast('저장했습니다. 교직원 화면에도 바로 반영됩니다.', 'ok', 3200);
+      }
       return true;
     }).catch(function (err) {
-      toast(errText(err), 'err', 4000);
+      var m = errText(err);
+      if (String(err && err.message || '').indexOf('UNKNOWN_ACTION') >= 0 || (err && err.error === 'UNKNOWN_ACTION')) {
+        m = '서버(Apps Script)가 아직 다중 회람 기능을 모릅니다. 시트의 Apps Script에 새 Code.gs(v1.2.0)를 붙여 넣고 [배포 → 배포 관리 → 편집(연필) → 버전: 새 버전 → 배포]로 올려 주세요. (기존 배포를 편집하면 /exec 주소는 그대로입니다)';
+      }
+      showGateMsg('edCampMsg', m);
+      toast(m, 'err', 5200);
       return false;
     });
   }
@@ -2191,10 +2511,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       btn.disabled = true;
       saveCampaign().then(function (ok) {
         if (!ok) { btn.disabled = false; return; }
-        apiPost({ action: 'adminResetSignatures', pin: state.pin }).then(function (r) {
+        apiPost({ action: 'adminResetSignatures', pin: state.pin, campaignId: state.campaignId }).then(function (r) {
           btn.disabled = false;
           if (!r || !r.ok) throw new Error(resErr(r));
-          state.sigs = {};
+          resetCurrentSigs();
           state.selectedSeq = null;
           state.drawn = false;
           state.query = '';
@@ -2218,9 +2538,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $('resetSigsBtn').addEventListener('click', function () {
     confirmBox('서명 전체 초기화', '이 회람의 서명 ' + Object.keys(state.sigs).length + '건을 모두 지웁니다. 되돌릴 수 없습니다.', '초기화').then(function (yes) {
       if (!yes) return;
-      apiPost({ action: 'adminResetSignatures', pin: state.pin }).then(function (r) {
+      apiPost({ action: 'adminResetSignatures', pin: state.pin, campaignId: state.campaignId }).then(function (r) {
         if (!r || !r.ok) throw new Error(resErr(r));
-        state.sigs = {};
+        resetCurrentSigs();
         state.selectedSeq = null;
         state.drawn = false;
         renderAll();

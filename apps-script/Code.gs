@@ -13,7 +13,7 @@
  *  4) 프로젝트 설정 → 스크립트 속성 에 ADMIN_PIN 값을 추가합니다(관리자 비밀번호).
  */
 
-var VERSION = '1.1.0';
+var VERSION = '1.2.0';
 
 /* 스프레드시트 ID. 비워 두면 이 스크립트가 붙어 있는 시트를 사용합니다.
    (시트에 붙이지 않고 독립 스크립트로 만들었다면 아래에 ID를 넣으세요.) */
@@ -220,7 +220,7 @@ function distanceM_(lat1, lng1, lat2, lng2) {
 /** 진행 중인(active) 회람. updatedAt 이 가장 최근인 줄을 씁니다. */
 function activeCampaign_() {
   var all = rows_(TAB_CAMPAIGNS).filter(function (c) {
-    return truthy_(c.active);
+    return truthy_(c.active) && String(c.campaignId || '').trim() !== '';
   });
   if (!all.length) return null;
   var best = all[0];
@@ -228,6 +228,39 @@ function activeCampaign_() {
     if (String(all[i].updatedAt || '') >= String(best.updatedAt || '')) best = all[i];
   }
   return best;
+}
+
+/* Campaigns 시트의 모든 회람 줄 (campaignId 가 있는 줄만). */
+function allCampaigns_() {
+  return rows_(TAB_CAMPAIGNS).filter(function (c) {
+    return String(c.campaignId || '').trim() !== '';
+  });
+}
+
+/* campaignId 로 회람 한 줄을 찾습니다. 없으면 null. */
+function findCampaign_(campaignId) {
+  var id = String(campaignId === undefined || campaignId === null ? '' : campaignId).trim();
+  if (!id) return null;
+  var all = allCampaigns_();
+  for (var i = 0; i < all.length; i++) {
+    if (String(all[i].campaignId || '').trim() === id) return all[i];
+  }
+  return null;
+}
+
+function campaignsPublic_() {
+  return allCampaigns_().map(function (c) { return campaignPublic_(c); });
+}
+
+/* 새 회람에 쓸 campaignId — c + 연월일시분초 (같으면 -2, -3 …) */
+function newCampaignId_() {
+  var base = 'c' + fmt_(now_(), 'yyyyMMdd-HHmmss');
+  var used = {};
+  var all = allCampaigns_();
+  for (var i = 0; i < all.length; i++) used[String(all[i].campaignId || '').trim()] = true;
+  var id = base, n = 1;
+  while (used[id]) { n++; id = base + '-' + n; }
+  return id;
 }
 
 function campaignPublic_(c) {
@@ -263,13 +296,49 @@ function staffPublic_(rows) {
   });
 }
 
+/** 기본 회람 id — 요청한 회람 → 진행 중인 회람 → 목록 첫 줄 순서. */
+function defaultCampaignId_(campaigns, prefer) {
+  if (prefer && findCampaign_(prefer)) return String(prefer);
+  var list = campaigns || allCampaigns_();
+  for (var i = 0; i < list.length; i++) {
+    if (truthy_(list[i].active)) return String(list[i].campaignId || '');
+  }
+  return list.length ? String(list[0].campaignId || '') : '';
+}
+
+/* 회람 하나의 서명 목록 (관리자·서버 내부용) */
 function signaturesPublic_(campaignId) {
-  return rows_(TAB_SIGNATURES)
-    .filter(function (s) {
-      return String(s.campaignId || '') === String(campaignId || '');
-    })
+  return signaturesAllPublic_([String(campaignId || '')], String(campaignId || ''))
     .map(function (s) {
+      var out = {};
+      for (var k in s) if (k !== 'campaignId') out[k] = s[k];
+      return out;
+    });
+}
+
+/**
+ * 여러 회람의 서명을 campaignId 와 함께 한 번에 내려줍니다.
+ * 앱이 회람 제목을 누르면 서버를 다시 부르지 않고 바로 그 회람 현황으로 바꿀 수 있습니다.
+ * campaignId 가 비어 있는 옛 행은 기본 회람(defaultId) 것으로 봅니다.
+ */
+function signaturesAllPublic_(campaignIds, defaultId) {
+  var ids = {};
+  if (campaignIds) {
+    for (var i = 0; i < campaignIds.length; i++) ids[String(campaignIds[i] || '')] = true;
+  }
+  return rows_(TAB_SIGNATURES)
+    .map(function (s) {
+      var cid = String(s.campaignId || '').trim() || String(defaultId || '');
+      return { row: s, campaignId: cid };
+    })
+    .filter(function (x) {
+      if (!x.campaignId) return false;
+      return campaignIds ? !!ids[x.campaignId] : true;
+    })
+    .map(function (x) {
+      var s = x.row;
       return {
+        campaignId: x.campaignId,
         seq: num_(s.seq, 0),
         name: String(s.name || ''),
         role: String(s.role || ''),
@@ -290,15 +359,19 @@ function last4_(phone) {
  * state
  * ============================================================ */
 function state_() {
+  var camps = allCampaigns_();
   var camp = activeCampaign_();
   var staff = staffPublic_(rows_(TAB_STAFF));
-  var sigs = camp ? signaturesPublic_(camp.campaignId) : [];
+  var ids = [];
+  for (var i = 0; i < camps.length; i++) ids.push(String(camps[i].campaignId || ''));
+  var defaultId = defaultCampaignId_(camps, camp ? camp.campaignId : '');
   return ok_({
     version: VERSION,
-    campaign: campaignPublic_(camp),
+    campaign: campaignPublic_(camp),              // 하위 호환: 지금 진행 중인 회람 하나
+    campaigns: camps.map(function (c) { return campaignPublic_(c); }),  // 모든 회람
     staff: staff,
     staffCount: staff.length,
-    signatures: sigs
+    signatures: signaturesAllPublic_(ids, defaultId)   // 모든 회람의 서명 (campaignId 포함)
   });
 }
 
@@ -306,8 +379,15 @@ function state_() {
  * sign
  * ============================================================ */
 function sign_(body) {
-  var camp = activeCampaign_();
-  if (!camp) return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다. 관리자에서 회람을 켜 주세요.');
+  var wantId = String(body.campaignId === undefined || body.campaignId === null ? '' : body.campaignId).trim();
+  var camp = wantId ? findCampaign_(wantId) : activeCampaign_();
+  if (!camp) {
+    if (wantId) return fail_('CAMPAIGN_NOT_FOUND', '선택한 회람을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다. 관리자에서 회람을 켜 주세요.');
+  }
+  if (!truthy_(camp.active)) {
+    return fail_('CAMPAIGN_INACTIVE', '이 회람은 마감되었습니다. 진행 중인 다른 회람을 선택해 주세요.');
+  }
   var campaignId = String(camp.campaignId || '');
 
   var seq = parseInt(body.seq, 10);
@@ -454,8 +534,13 @@ function saveCampaignRow_(camp, fields) {
 function adminSaveCampaign_(body) {
   var guard = pinGuard_(body);
   if (guard) return guard;
-  var camp = activeCampaign_();
-  if (!camp) return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다.');
+
+  var wantId = String(body.campaignId === undefined || body.campaignId === null ? '' : body.campaignId).trim();
+  var create = truthy_(body.create) || truthy_(body.isNew);
+  // create 플래그가 있고 id 가 없으면 새 회람을 만듭니다. id 가 있으면 그 회람을 고칩니다.
+  var camp = wantId ? findCampaign_(wantId) : null;
+  if (!camp && !create && !wantId) camp = activeCampaign_();   // 하위 호환: id 없이 오면 진행 중인 회람을 고침
+  if (wantId && !camp) return fail_('CAMPAIGN_NOT_FOUND', '수정할 회람을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.');
 
   var fields = {};
   if (body.title !== undefined) fields.title = String(body.title);
@@ -486,17 +571,39 @@ function adminSaveCampaign_(body) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
   try {
+    if (!camp) {
+      // ➕ 새 회람 — 새 campaignId 로 한 줄을 더합니다(기존 회람·서명은 그대로).
+      var record = {
+        campaignId: newCampaignId_(),
+        title: '', material: '', period: '', method: '', noticeText: '',
+        lat: 37.88435, lng: 127.7577, radiusM: 200, requirePhoneLast4: false,
+        active: true, updatedAt: stamp_()
+      };
+      for (var key in fields) {
+        if (fields.hasOwnProperty(key)) record[key] = fields[key];
+      }
+      if (!String(record.title || '').trim()) record.title = '새 회람';
+      appendByHeader_(TAB_CAMPAIGNS, record);
+      return ok_({ campaign: campaignPublic_(record), created: true, campaigns: campaignsPublic_() });
+    }
     var saved = saveCampaignRow_(camp, fields);
-    return ok_({ campaign: campaignPublic_(saved) });
+    return ok_({ campaign: campaignPublic_(saved), created: false, campaigns: campaignsPublic_() });
   } finally {
     try { lock.releaseLock(); } catch (err) {}
   }
 }
 
+/** body.campaignId 가 있으면 그 회람, 없으면 진행 중인 회람을 돌려줍니다(없으면 null). */
+function campaignFromBody_(body) {
+  var wantId = String(body.campaignId === undefined || body.campaignId === null ? '' : body.campaignId).trim();
+  if (wantId) return findCampaign_(wantId);
+  return activeCampaign_();
+}
+
 function adminDeleteSignature_(body) {
   var guard = pinGuard_(body);
   if (guard) return guard;
-  var camp = activeCampaign_();
+  var camp = campaignFromBody_(body);
   if (!camp) return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다.');
 
   var seq = parseInt(body.seq, 10);
@@ -525,8 +632,11 @@ function adminDeleteSignature_(body) {
 function adminResetSignatures_(body) {
   var guard = pinGuard_(body);
   if (guard) return guard;
-  var camp = activeCampaign_();
-  if (!camp) return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다.');
+  var camp = campaignFromBody_(body);
+  if (!camp) {
+    if (String(body.campaignId || '').trim()) return fail_('CAMPAIGN_NOT_FOUND', '해당 회람을 찾지 못했습니다.');
+    return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다.');
+  }
   var campaignId = String(camp.campaignId || '');
 
   var lock = LockService.getScriptLock();
@@ -568,16 +678,19 @@ function cleanLast4_(v) {
   return digits;
 }
 
-/** 진행 중인 회람에서 이 seq 의 서명을 모두 지웁니다. 지운 건수를 돌려줍니다. */
-function clearSignatureFor_(seq) {
-  var camp = activeCampaign_();
-  if (!camp) return 0;
-  var campaignId = String(camp.campaignId || '');
+/** 지정한 회람(없으면 진행 중인 회람)에서 이 seq 의 서명을 모두 지웁니다. 지운 건수를 돌려줍니다. */
+function clearSignatureFor_(seq, campaignId) {
+  var cid = String(campaignId === undefined || campaignId === null ? '' : campaignId).trim();
+  if (!cid) {
+    var camp = activeCampaign_();
+    if (!camp) return 0;
+    cid = String(camp.campaignId || '');
+  }
   var sh = sheet_(TAB_SIGNATURES);
   var sigRows = rows_(TAB_SIGNATURES);
   var removed = 0;
   for (var i = sigRows.length - 1; i >= 0; i--) {
-    if (String(sigRows[i].campaignId || '') === campaignId && parseInt(sigRows[i].seq, 10) === seq) {
+    if (String(sigRows[i].campaignId || '') === cid && parseInt(sigRows[i].seq, 10) === seq) {
       sh.deleteRow(sigRows[i]._row);
       removed++;
     }
@@ -624,7 +737,9 @@ function adminUpdateStaff_(body) {
     updateRowByHeader_(TAB_STAFF, staff._row, record);
 
     var cleared = 0;
-    if (truthy_(body.clearSignature)) cleared = clearSignatureFor_(seq);
+    if (truthy_(body.clearSignature)) {
+      cleared = clearSignatureFor_(seq, String(body.campaignId || '').trim());
+    }
 
     var updated = staffPublic_([record])[0];
     return ok_({ staff: updated, clearedSignatures: cleared });
