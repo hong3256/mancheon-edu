@@ -17,7 +17,7 @@ var VERSION = '1.2.0';
 
 /* 스프레드시트 ID. 비워 두면 이 스크립트가 붙어 있는 시트를 사용합니다.
    (시트에 붙이지 않고 독립 스크립트로 만들었다면 아래에 ID를 넣으세요.) */
-var SPREADSHEET_ID = '';
+var SPREADSHEET_ID = '1JPLE3EepE8i-CVTxB1NuiSCm-R0JKvTPSA4b7J39GFo';
 
 var TAB_STAFF = 'Staff';
 var TAB_CAMPAIGNS = 'Campaigns';
