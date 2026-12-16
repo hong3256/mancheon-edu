@@ -1,0 +1,569 @@
+/**
+ * 만천초등학교 산업안전 회람 서명 — Google Apps Script 백엔드
+ * ------------------------------------------------------------------
+ * 시트(만천초_산업안전_회람서명_DB)의 Staff / Campaigns / Signatures 탭을 읽고 씁니다.
+ * 교직원 이름·연락처는 이 시트에만 있고 GitHub(공개 저장소)에는 없습니다.
+ *
+ * 배포 방법
+ *  1) 시트에서 확장 프로그램 → Apps Script 를 열고 이 파일 내용을 붙여 넣습니다.
+ *  2) 배포 → 새 배포 → 유형 '웹 앱'
+ *     - 다음 사용자로 실행: 나
+ *     - 액세스 권한: 모든 사용자
+ *  3) 배포 후 나오는 /exec 주소를 앱의 '서버 연결'에 넣습니다.
+ *  4) 프로젝트 설정 → 스크립트 속성 에 ADMIN_PIN 값을 추가합니다(관리자 비밀번호).
+ */
+
+var VERSION = '1.0.0';
+
+/* 스프레드시트 ID. 비워 두면 이 스크립트가 붙어 있는 시트를 사용합니다.
+   (시트에 붙이지 않고 독립 스크립트로 만들었다면 아래에 ID를 넣으세요.) */
+var SPREADSHEET_ID = '';
+
+var TAB_STAFF = 'Staff';
+var TAB_CAMPAIGNS = 'Campaigns';
+var TAB_SIGNATURES = 'Signatures';
+
+/* 관리자 비밀번호는 코드에 적지 않습니다(공개 저장소).
+   Apps Script → 프로젝트 설정 → 스크립트 속성 에  ADMIN_PIN  이름으로 값을 넣어 주세요. */
+var ADMIN_PIN_PROP = 'ADMIN_PIN';
+var TZ = 'Asia/Seoul';
+
+var MAX_SIG_CHARS = 45000;   // 시트 셀 한도(50,000자) 아래로 유지
+var LOCK_WAIT_MS = 20000;
+
+/* ============================================================
+ * 진입점
+ * ============================================================ */
+function doGet(e) {
+  try {
+    var p = (e && e.parameter) || {};
+    var action = String(p.action || 'ping').trim();
+    if (action === 'ping') return ok_({ action: 'ping', version: VERSION });
+    if (action === 'state') return state_();
+    return fail_('UNKNOWN_ACTION', '알 수 없는 요청입니다: ' + action);
+  } catch (err) {
+    return fail_('SERVER_ERROR', errText_(err));
+  }
+}
+
+function doPost(e) {
+  try {
+    var body = parseBody_(e);
+    var action = String(body.action || '').trim();
+    if (!action) return fail_('BAD_REQUEST', 'action 값이 없습니다.');
+
+    if (action === 'ping') return ok_({ action: 'ping', version: VERSION, adminPinSet: !!adminPin_() });
+    if (action === 'state') return state_();
+    if (action === 'sign') return sign_(body);
+
+    if (action === 'adminCheck') return adminCheck_(body);
+    if (action === 'adminSaveCampaign') return adminSaveCampaign_(body);
+    if (action === 'adminDeleteSignature') return adminDeleteSignature_(body);
+    if (action === 'adminResetSignatures') return adminResetSignatures_(body);
+
+    return fail_('UNKNOWN_ACTION', '알 수 없는 요청입니다: ' + action);
+  } catch (err) {
+    return fail_('SERVER_ERROR', errText_(err));
+  }
+}
+
+function errText_(err) {
+  if (!err) return '알 수 없는 오류';
+  return String(err.message ? err.message : err);
+}
+
+/* JSON 본문 · 폼 인코딩 · 쿼리스트링을 하나로 합칩니다. */
+function parseBody_(e) {
+  var out = {};
+  var params = (e && e.parameter) || {};
+  for (var k in params) out[k] = params[k];
+
+  var raw = e && e.postData && e.postData.contents;
+  if (!raw) return out;
+  var text = String(raw).trim();
+  if (!text) return out;
+
+  if (text.charAt(0) === '{' || text.charAt(0) === '[') {
+    var obj = JSON.parse(text);
+    if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+      for (var key in obj) out[key] = obj[key];
+    }
+    return out;
+  }
+
+  var pairs = text.split('&');
+  for (var i = 0; i < pairs.length; i++) {
+    if (!pairs[i]) continue;
+    var idx = pairs[i].indexOf('=');
+    var name = idx >= 0 ? pairs[i].slice(0, idx) : pairs[i];
+    var value = idx >= 0 ? pairs[i].slice(idx + 1) : '';
+    try {
+      out[decodeURIComponent(name.replace(/\+/g, ' '))] = decodeURIComponent(value.replace(/\+/g, ' '));
+    } catch (err) {
+      out[name] = value;
+    }
+  }
+  return out;
+}
+
+/* ============================================================
+ * 시트 읽기·쓰기
+ * ============================================================ */
+function ss_() {
+  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('스프레드시트를 찾지 못했습니다. Code.gs의 SPREADSHEET_ID를 확인해 주세요.');
+  return ss;
+}
+
+function sheet_(name) {
+  var sh = ss_().getSheetByName(name);
+  if (!sh) throw new Error('시트 탭을 찾지 못했습니다: ' + name);
+  return sh;
+}
+
+function header_(name) {
+  var sh = sheet_(name);
+  var lastCol = Math.max(1, sh.getLastColumn());
+  var head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
+    return String(h).trim();
+  });
+  return head;
+}
+
+/** 헤더 이름을 키로 하는 객체 배열. 줄 번호는 _row 에 담깁니다. */
+function rows_(name) {
+  var sh = sheet_(name);
+  var lastRow = sh.getLastRow();
+  if (lastRow < 2) return [];
+  var lastCol = Math.max(1, sh.getLastColumn());
+  var values = sh.getRange(1, 1, lastRow, lastCol).getValues();
+  if (!values.length) return [];
+
+  var head = values[0].map(function (h) {
+    return String(h).trim();
+  });
+  var out = [];
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    var obj = { _row: r + 1 };
+    var empty = true;
+    for (var c = 0; c < head.length; c++) {
+      if (!head[c]) continue;
+      obj[head[c]] = row[c];
+      var v = row[c];
+      if (v !== '' && v !== null && typeof v !== 'undefined') empty = false;
+    }
+    if (!empty) out.push(obj);
+  }
+  return out;
+}
+
+function truthy_(v) {
+  if (v === true) return true;
+  var s = String(v === null || typeof v === 'undefined' ? '' : v).trim().toUpperCase();
+  return s === 'TRUE' || s === 'Y' || s === '1' || s === '예';
+}
+
+function num_(v, fallback) {
+  var n = Number(v);
+  return isFinite(n) ? n : fallback;
+}
+
+function now_() {
+  return new Date();
+}
+
+function fmt_(date, pattern) {
+  return Utilities.formatDate(date, TZ, pattern);
+}
+
+function stamp_() {
+  return fmt_(now_(), 'yyyy-MM-dd HH:mm:ss');
+}
+
+/** 헤더 순서에 맞춰 한 줄 추가 */
+function appendByHeader_(name, obj) {
+  var sh = sheet_(name);
+  var head = header_(name);
+  var arr = head.map(function (h) {
+    return (obj[h] === undefined || obj[h] === null) ? '' : obj[h];
+  });
+  sh.appendRow(arr);
+}
+
+/** 지정한 줄을 헤더 순서에 맞춰 덮어쓰기 */
+function updateRowByHeader_(name, rowIndex, obj) {
+  var sh = sheet_(name);
+  var head = header_(name);
+  var arr = head.map(function (h) {
+    return (obj[h] === undefined || obj[h] === null) ? '' : obj[h];
+  });
+  sh.getRange(rowIndex, 1, 1, head.length).setValues([arr]);
+}
+
+/* ============================================================
+ * 공통 계산
+ * ============================================================ */
+function distanceM_(lat1, lng1, lat2, lng2) {
+  var R = 6371000;
+  var toRad = Math.PI / 180;
+  var dLat = (lat2 - lat1) * toRad;
+  var dLng = (lng2 - lng1) * toRad;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/** 진행 중인(active) 회람. updatedAt 이 가장 최근인 줄을 씁니다. */
+function activeCampaign_() {
+  var all = rows_(TAB_CAMPAIGNS).filter(function (c) {
+    return truthy_(c.active);
+  });
+  if (!all.length) return null;
+  var best = all[0];
+  for (var i = 1; i < all.length; i++) {
+    if (String(all[i].updatedAt || '') >= String(best.updatedAt || '')) best = all[i];
+  }
+  return best;
+}
+
+function campaignPublic_(c) {
+  if (!c) return null;
+  return {
+    campaignId: String(c.campaignId || ''),
+    title: String(c.title || ''),
+    material: String(c.material || ''),
+    period: String(c.period || ''),
+    method: String(c.method || ''),
+    noticeText: String(c.noticeText || ''),
+    lat: num_(c.lat, null),
+    lng: num_(c.lng, null),
+    radiusM: num_(c.radiusM, 0),
+    requirePhoneLast4: truthy_(c.requirePhoneLast4),
+    active: truthy_(c.active),
+    updatedAt: String(c.updatedAt || '')
+  };
+}
+
+/** 앱으로 내보내는 교직원 정보 — 연락처는 절대 포함하지 않습니다. */
+function staffPublic_(rows) {
+  return rows.map(function (s) {
+    return {
+      seq: num_(s.seq, 0),
+      name: String(s.name || ''),
+      role: String(s.role || ''),
+      duty: String(s.duty || ''),
+      group: String(s.group || '')
+    };
+  }).sort(function (a, b) {
+    return a.seq - b.seq;
+  });
+}
+
+function signaturesPublic_(campaignId) {
+  return rows_(TAB_SIGNATURES)
+    .filter(function (s) {
+      return String(s.campaignId || '') === String(campaignId || '');
+    })
+    .map(function (s) {
+      return {
+        seq: num_(s.seq, 0),
+        name: String(s.name || ''),
+        role: String(s.role || ''),
+        sigDataUrl: String(s.sigDataUrl || ''),
+        signedDate: String(s.signedDate || ''),
+        signedAt: String(s.signedAt || ''),
+        distanceM: num_(s.distanceM, null)
+      };
+    });
+}
+
+function last4_(phone) {
+  var digits = String(phone === null || typeof phone === 'undefined' ? '' : phone).replace(/[^0-9]/g, '');
+  return digits.length >= 4 ? digits.slice(-4) : '';
+}
+
+/* ============================================================
+ * state
+ * ============================================================ */
+function state_() {
+  var camp = activeCampaign_();
+  var staff = staffPublic_(rows_(TAB_STAFF));
+  var sigs = camp ? signaturesPublic_(camp.campaignId) : [];
+  return ok_({
+    version: VERSION,
+    campaign: campaignPublic_(camp),
+    staff: staff,
+    staffCount: staff.length,
+    signatures: sigs
+  });
+}
+
+/* ============================================================
+ * sign
+ * ============================================================ */
+function sign_(body) {
+  var camp = activeCampaign_();
+  if (!camp) return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다. 관리자에서 회람을 켜 주세요.');
+  var campaignId = String(camp.campaignId || '');
+
+  var seq = parseInt(body.seq, 10);
+  if (!seq || seq < 1) return fail_('BAD_REQUEST', '서명할 교직원을 선택해 주세요.');
+
+  var staffRow = null;
+  var staffRows = rows_(TAB_STAFF);
+  for (var i = 0; i < staffRows.length; i++) {
+    if (parseInt(staffRows[i].seq, 10) === seq) { staffRow = staffRows[i]; break; }
+  }
+  if (!staffRow) return fail_('STAFF_NOT_FOUND', '명단에서 찾을 수 없는 번호입니다. 새로고침 후 다시 시도해 주세요.');
+
+  var sig = String(body.sigDataUrl || '');
+  if (!/^data:image\/(png|jpeg|webp);base64,/.test(sig)) {
+    return fail_('BAD_SIGNATURE', '서명 이미지를 읽지 못했습니다. 다시 서명해 주세요.');
+  }
+  if (sig.length > MAX_SIG_CHARS) {
+    return fail_('SIGNATURE_TOO_LARGE', '서명 이미지가 너무 큽니다. 지우고 조금 작게 다시 서명해 주세요.');
+  }
+
+  // 위치 확인
+  var cLat = num_(camp.lat, null);
+  var cLng = num_(camp.lng, null);
+  var radius = num_(camp.radiusM, 0);
+  var lat = num_(body.lat, null);
+  var lng = num_(body.lng, null);
+  var distance = null;
+
+  if (radius > 0 && cLat !== null && cLng !== null) {
+    if (lat === null || lng === null) {
+      return fail_('NO_LOCATION', '위치를 확인하지 못했습니다. 위치 권한을 허용하고 다시 시도해 주세요.');
+    }
+    distance = distanceM_(lat, lng, cLat, cLng);
+    if (distance > radius) {
+      return fail_('OUT_OF_RANGE',
+        '만천초등학교 반경 ' + radius + 'm 밖에서는 서명할 수 없습니다. (현재 약 ' + Math.round(distance) + 'm)',
+        { distanceM: Math.round(distance), radiusM: radius });
+    }
+  }
+
+  // 연락처 뒤 4자리 확인(관리자가 켠 경우)
+  if (truthy_(camp.requirePhoneLast4)) {
+    var expect = last4_(staffRow.phoneLast4);
+    var given = String(body.phoneLast4 === undefined || body.phoneLast4 === null ? '' : body.phoneLast4).replace(/[^0-9]/g, '');
+    if (expect && given !== expect) {
+      return fail_('PHONE_MISMATCH', '연락처 뒤 4자리가 명단과 다릅니다. 다시 확인해 주세요.');
+    }
+  }
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) {
+    return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  }
+  try {
+    var now = now_();
+    var record = {
+      campaignId: campaignId,
+      seq: seq,
+      name: String(staffRow.name || ''),
+      role: String(staffRow.role || ''),
+      sigDataUrl: sig,
+      signedDate: fmt_(now, 'yyyy. M. d.'),
+      signedAt: fmt_(now, 'yyyy-MM-dd HH:mm:ss'),
+      lat: lat === null ? '' : lat,
+      lng: lng === null ? '' : lng,
+      distanceM: distance === null ? '' : Math.round(distance)
+    };
+
+    // 같은 사람이 다시 서명하면 기존 줄을 갱신합니다.
+    var existing = null;
+    var sigRows = rows_(TAB_SIGNATURES);
+    for (var j = 0; j < sigRows.length; j++) {
+      if (String(sigRows[j].campaignId || '') === campaignId && parseInt(sigRows[j].seq, 10) === seq) {
+        existing = sigRows[j];
+        break;
+      }
+    }
+    if (existing) updateRowByHeader_(TAB_SIGNATURES, existing._row, record);
+    else appendByHeader_(TAB_SIGNATURES, record);
+
+    return ok_({
+      campaignId: campaignId,
+      signature: {
+        seq: seq,
+        name: record.name,
+        role: record.role,
+        sigDataUrl: sig,
+        signedDate: record.signedDate,
+        signedAt: record.signedAt,
+        distanceM: record.distanceM
+      },
+      updated: !!existing
+    });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+/* ============================================================
+ * 관리자
+ * ============================================================ */
+function adminPin_() {
+  var v = '';
+  try { v = PropertiesService.getScriptProperties().getProperty(ADMIN_PIN_PROP); } catch (e) { v = ''; }
+  return String(v === null || typeof v === 'undefined' ? '' : v).trim();
+}
+
+function checkPin_(body) {
+  var pin = adminPin_();
+  if (!pin) return false;
+  return String(body.pin === undefined || body.pin === null ? '' : body.pin).trim() === pin;
+}
+
+function pinGuard_(body) {
+  if (!adminPin_()) {
+    return fail_('PIN_NOT_SET', '관리자 비밀번호가 아직 설정되지 않았습니다. Apps Script → 프로젝트 설정 → 스크립트 속성에 ADMIN_PIN 값을 넣어 주세요.');
+  }
+  if (!checkPin_(body)) return fail_('PIN_MISMATCH', '비밀번호가 맞지 않습니다.');
+  return null;
+}
+
+function adminCheck_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+  return ok_({ unlocked: true });
+}
+
+function saveCampaignRow_(camp, fields) {
+  var record = {};
+  var head = header_(TAB_CAMPAIGNS);
+  for (var i = 0; i < head.length; i++) {
+    var h = head[i];
+    if (!h) continue;
+    record[h] = (camp[h] === undefined || camp[h] === null) ? '' : camp[h];
+  }
+  for (var key in fields) {
+    if (fields.hasOwnProperty(key)) record[key] = fields[key];
+  }
+  record.updatedAt = stamp_();
+  updateRowByHeader_(TAB_CAMPAIGNS, camp._row, record);
+  return record;
+}
+
+function adminSaveCampaign_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+  var camp = activeCampaign_();
+  if (!camp) return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다.');
+
+  var fields = {};
+  if (body.title !== undefined) fields.title = String(body.title);
+  if (body.material !== undefined) fields.material = String(body.material);
+  if (body.period !== undefined) fields.period = String(body.period);
+  if (body.method !== undefined) fields.method = String(body.method);
+  if (body.noticeText !== undefined) fields.noticeText = String(body.noticeText);
+
+  if (body.lat !== undefined) {
+    var lat = num_(body.lat, null);
+    if (lat === null || lat < -90 || lat > 90) return fail_('BAD_REQUEST', '위도 값이 올바르지 않습니다.');
+    fields.lat = lat;
+  }
+  if (body.lng !== undefined) {
+    var lng = num_(body.lng, null);
+    if (lng === null || lng < -180 || lng > 180) return fail_('BAD_REQUEST', '경도 값이 올바르지 않습니다.');
+    fields.lng = lng;
+  }
+  if (body.radiusM !== undefined) {
+    var radius = num_(body.radiusM, null);
+    if (radius === null || radius < 0 || radius > 5000) return fail_('BAD_REQUEST', '반경 값이 올바르지 않습니다.');
+    fields.radiusM = Math.round(radius);
+  }
+  if (body.requirePhoneLast4 !== undefined) {
+    fields.requirePhoneLast4 = truthy_(body.requirePhoneLast4);
+  }
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  try {
+    var saved = saveCampaignRow_(camp, fields);
+    return ok_({ campaign: campaignPublic_(saved) });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+function adminDeleteSignature_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+  var camp = activeCampaign_();
+  if (!camp) return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다.');
+
+  var seq = parseInt(body.seq, 10);
+  if (!seq) return fail_('BAD_REQUEST', '삭제할 서명을 선택해 주세요.');
+  var campaignId = String(body.campaignId || camp.campaignId || '');
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  try {
+    var sigRows = rows_(TAB_SIGNATURES);
+    var target = null;
+    for (var i = 0; i < sigRows.length; i++) {
+      if (String(sigRows[i].campaignId || '') === campaignId && parseInt(sigRows[i].seq, 10) === seq) {
+        target = sigRows[i];
+        break;
+      }
+    }
+    if (!target) return fail_('NOT_FOUND', '이미 지워졌거나 없는 서명입니다.');
+    sheet_(TAB_SIGNATURES).deleteRow(target._row);
+    return ok_({ deletedSeq: seq, campaignId: campaignId });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+function adminResetSignatures_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+  var camp = activeCampaign_();
+  if (!camp) return fail_('NO_ACTIVE_CAMPAIGN', '진행 중인 회람이 없습니다.');
+  var campaignId = String(camp.campaignId || '');
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  try {
+    var sh = sheet_(TAB_SIGNATURES);
+    var sigRows = rows_(TAB_SIGNATURES);
+    var removed = 0;
+    // 아래에서부터 지워야 줄 번호가 밀리지 않습니다.
+    for (var i = sigRows.length - 1; i >= 0; i--) {
+      if (String(sigRows[i].campaignId || '') === campaignId) {
+        sh.deleteRow(sigRows[i]._row);
+        removed++;
+      }
+    }
+    return ok_({ campaignId: campaignId, removed: removed });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+/* ============================================================
+ * 응답
+ * ============================================================ */
+function ok_(data) {
+  data = data || {};
+  data.ok = true;
+  data.serverTime = stamp_();
+  return out_(data);
+}
+
+function fail_(code, message, extra) {
+  var payload = { ok: false, error: code, message: message || code };
+  if (extra) for (var k in extra) payload[k] = extra[k];
+  payload.serverTime = stamp_();
+  return out_(payload);
+}
+
+function out_(data) {
+  return ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}

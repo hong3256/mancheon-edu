@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12386B">
+<title>만천초등학교 산업안전 회람 서명</title>
+<style>
+  :root{
+    --navy:#12386B;
+    --navy-2:#1B4C8C;
+    --ink:#111827;
+    --ink-2:#3B4557;
+    --muted:#6B7280;
+    --line:#E3E7EE;
+    --line-2:#EDF0F5;
+    --bg:#F4F6FA;
+    --card:#FFFFFF;
+    --ok:#137A43;
+    --ok-bg:#E8F6EE;
+    --lock:#B3261E;
+    --lock-bg:#FDECEA;
+    --warn:#8A5B00;
+    --warn-bg:#FFF6E0;
+    --accent:#12386B;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);
+    font-size:16px;line-height:1.5;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  button{font-family:inherit;font-size:inherit;cursor:pointer}
+  h1,h2,h3,p{margin:0}
+  input,textarea,select{font-family:inherit;font-size:16px}
+
+  /* ---------- 상단 ---------- */
+  .appbar{
+    position:sticky;top:0;z-index:30;
+    background:linear-gradient(180deg,var(--navy),var(--navy-2));
+    color:#fff;padding:14px 16px 12px;
+    padding-top:calc(14px + env(safe-area-inset-top));
+    box-shadow:0 2px 10px rgba(18,56,107,.18);
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:38px;height:38px;flex:0 0 38px;border-radius:11px;
+    background:rgba(255,255,255,.16);
+    display:grid;place-items:center;
+    font-size:13px;font-weight:800;letter-spacing:-.5px;
+    border:1px solid rgba(255,255,255,.22);
+  }
+  .brand h1{font-size:17px;font-weight:800;letter-spacing:-.4px;line-height:1.25}
+  .brand p{font-size:12px;opacity:.82;margin-top:2px;font-weight:500}
+  .conn-chip{
+    margin-left:auto;border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.12);color:#fff;
+    border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;
+    display:flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .conn-chip .dot{width:7px;height:7px;border-radius:50%;background:#FFD166}
+  .conn-chip.on .dot{background:#5BE49B}
+
+  /* ---------- 탭 ---------- */
+  .tabs{
+    display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);
+    padding:6px 8px;position:sticky;top:0;z-index:20;
+  }
+  .tabs button{
+    flex:1;border:0;background:transparent;color:var(--muted);
+    padding:10px 4px;border-radius:10px;font-size:13.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:5px;
+  }
+  .tabs button.active{background:#EEF3FB;color:var(--navy)}
+  main{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+
+  /* ---------- 카드 ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;margin-bottom:12px;
+  }
+  .card h2{font-size:15px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:7px}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .card + .card{margin-top:0}
+  .stack{display:flex;flex-direction:column;gap:12px}
+
+  /* ---------- 회람 정보 ---------- */
+  .doc-head{
+    border-radius:var(--radius);border:1px solid #DCE5F2;
+    background:linear-gradient(180deg,#F7FAFF,#F2F6FD);
+    padding:14px 16px;margin-bottom:12px;
+  }
+  .doc-head .kicker{font-size:11.5px;font-weight:800;color:var(--navy);letter-spacing:.4px}
+  .doc-head h2{font-size:19px;font-weight:800;letter-spacing:-.6px;margin-top:4px}
+  .doc-head .meta{display:grid;gap:6px;margin-top:10px}
+  .meta-row{display:flex;gap:8px;font-size:13px;line-height:1.45}
+  .meta-row .k{flex:0 0 62px;color:var(--muted);font-weight:700}
+  .meta-row .v{color:var(--ink);font-weight:600;word-break:keep-all}
+  .notice-quote{
+    margin-top:10px;padding:11px 12px;border-left:3px solid var(--navy);
+    background:#fff;border-radius:0 10px 10px 0;font-size:13px;color:var(--ink-2);
+    line-height:1.55;
+  }
+
+  /* ---------- 위치 배너 ---------- */
+  .geo{
+    display:flex;gap:11px;align-items:flex-start;
+    border-radius:14px;padding:13px 14px;border:1px solid var(--line);
+    background:#fff;
+  }
+  .geo .icon{font-size:20px;line-height:1.2;flex:0 0 auto}
+  .geo .txt{flex:1;min-width:0}
+  .geo .title{font-size:14px;font-weight:800;letter-spacing:-.3px}
+  .geo .desc{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.45}
+  .geo.ok{background:var(--ok-bg);border-color:#BFE5CF}
+  .geo.ok .title{color:var(--ok)}
+  .geo.lock{background:var(--lock-bg);border-color:#F5C9C5}
+  .geo.lock .title{color:var(--lock)}
+  .geo.warn{background:var(--warn-bg);border-color:#F0DFB0}
+  .geo.warn .title{color:var(--warn)}
+  .geo.checking .icon{animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+  .geo .btn-row{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+
+  .btn{
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:11px;padding:10px 14px;font-weight:700;font-size:14px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .06s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.primary:disabled{background:#B9C4D6;border-color:#B9C4D6;color:#F2F5FA}
+  .btn.ghost{background:#F7F9FC}
+  .btn.danger{background:#fff;border-color:#F0C6C2;color:var(--lock)}
+  .btn.small{padding:7px 11px;font-size:13px;border-radius:9px}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.62;cursor:not-allowed}
+
+  /* ---------- 명단 ---------- */
+  .search{
+    width:100%;border:1px solid var(--line);border-radius:12px;
+    padding:11px 13px;background:#FBFCFE;color:var(--ink);
+  }
+  .search:focus{outline:2px solid #C9D8EF;outline-offset:1px;border-color:#B9CBE8}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;margin-top:10px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap;
+  }
+  .chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip .n{opacity:.6;font-weight:600;margin-left:3px;font-size:12px}
+
+  .staff-list{
+    margin-top:10px;max-height:46vh;overflow-y:auto;
+    border:1px solid var(--line);border-radius:12px;background:#fff;
+    -webkit-overflow-scrolling:touch;
+  }
+  .staff-item{
+    display:flex;align-items:center;gap:10px;width:100%;
+    padding:11px 13px;border:0;border-bottom:1px solid var(--line-2);
+    background:#fff;text-align:left;
+  }
+  .staff-item:last-child{border-bottom:0}
+  .staff-item.sel{background:#EEF3FB}
+  .staff-item .no{
+    flex:0 0 30px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+    font-weight:700;
+  }
+  .staff-item .who{flex:1;min-width:0}
+  .staff-item .nm{font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .staff-item .rl{font-size:12px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{
+    flex:0 0 auto;font-size:11px;font-weight:800;border-radius:999px;
+    padding:4px 8px;background:#E7F6EE;color:var(--ok);border:1px solid #BFE5CF;
+  }
+  .badge.mine{background:#EAF1FF;color:var(--navy);border-color:#C5D8F5}
+  .empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px}
+
+  /* ---------- 서명 ---------- */
+  .field{margin-top:12px}
+  .field label{display:block;font-size:12.5px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
+  .field .hint{font-weight:500;color:var(--muted);font-size:12px}
+  .field input[type=text],.field input[type=password],.field input[type=number],.field textarea,.field select{
+    width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#FBFCFE;color:var(--ink);
+  }
+  .field textarea{resize:vertical;min-height:74px;line-height:1.5}
+  .pad-wrap{position:relative;margin-top:8px}
+  .pad-frame{
+    position:relative;border:1.5px dashed #C6D3E6;border-radius:14px;background:
+      repeating-linear-gradient(0deg,#fff,#fff 27px,#F5F8FD 27px,#F5F8FD 28px);
+    overflow:hidden;
+  }
+  #pad{display:block;width:100%;height:180px;touch-action:none;cursor:crosshair}
+  .pad-ph{
+    position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+    color:#9AA6B8;font-size:13px;font-weight:600;text-align:center;padding:0 20px;line-height:1.5;
+  }
+  .pad-ph.hide{display:none}
+  .pad-tools{display:flex;align-items:center;gap:8px;margin-top:9px}
+  .pad-tools .grow{flex:1}
+  .locked-overlay{
+    position:absolute;inset:0;border-radius:14px;background:rgba(244,246,250,.86);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    text-align:center;padding:16px;color:var(--lock);font-weight:800;font-size:13.5px;line-height:1.5;
+    backdrop-filter:blur(2px);
+  }
+  .locked-overlay small{font-weight:600;color:var(--ink-2);font-size:12.5px}
+
+  .submit-row{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .submit-row .why{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5}
+  .big-submit{
+    width:100%;border:0;border-radius:14px;padding:15px 16px;
+    font-size:16.5px;font-weight:800;letter-spacing:-.3px;
+    background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(18,56,107,.22);
+  }
+  .big-submit:disabled{background:#C3CCDB;box-shadow:none;color:#F4F6FA}
+
+  /* ---------- 현황 ---------- */
+  .progress-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .progress-num{font-size:28px;font-weight:900;letter-spacing:-1px;line-height:1;color:var(--navy)}
+  .progress-num small{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:0}
+  .bar{height:10px;border-radius:999px;background:#E9EEF6;overflow:hidden;margin-top:12px}
+  .bar > i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#1B4C8C,#2E86E0);transition:width .35s ease}
+  .sig-rows{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .sig-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line-2)}
+  .sig-row:last-child{border-bottom:0}
+  .sig-row .no{flex:0 0 26px;font-size:11.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .sig-row .who{flex:1;min-width:0}
+  .sig-row .nm{font-size:14px;font-weight:800;letter-spacing:-.2px}
+  .sig-row .rl{font-size:11.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sig-row .img{flex:0 0 62px;height:26px;display:flex;align-items:center;justify-content:center}
+  .sig-row .img img{max-width:62px;max-height:26px;object-fit:contain}
+  .sig-row .dt{flex:0 0 auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;min-width:66px}
+  .sig-row.done{background:#FCFEFD}
+
+  /* ---------- 관리자 ---------- */
+  .lockbox{display:flex;flex-direction:column;gap:10px}
+  .pin-input{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;
+    font-size:22px;letter-spacing:8px;text-align:center;font-weight:800;
+    background:#FBFCFE;color:var(--ink);
+  }
+  .admin-grid{display:grid;gap:12px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rowline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .switch{display:flex;align-items:center;gap:10px;padding:12px 0 0}
+  .switch input{width:20px;height:20px;accent-color:var(--navy)}
+  .switch label{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+  .danger-zone{margin-top:6px;padding-top:14px;border-top:1px dashed var(--line)}
+  .manage-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2)}
+  .manage-row:last-child{border-bottom:0}
+  .manage-row .who{flex:1;min-width:0;font-size:13.5px}
+  .manage-row .who b{font-weight:800}
+  .manage-row .who span{color:var(--muted);font-size:12px}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+    background:#F2F5FA;border:1px solid var(--line);border-radius:6px;padding:2px 6px;
+    word-break:break-all;line-height:1.6;display:inline-block}
+
+  /* ---------- 토스트 / 모달 ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+    transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#111827;color:#fff;padding:12px 18px;border-radius:12px;
+    font-size:13.5px;font-weight:700;max-width:min(90vw,420px);text-align:center;
+    transition:opacity .2s ease,transform .2s ease;z-index:80;line-height:1.45;
+    box-shadow:0 10px 30px rgba(0,0,0,.28);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.ok{background:#137A43}
+  #toast.err{background:#B3261E}
+
+  #modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;
+    align-items:center;justify-content:center;padding:20px;z-index:90}
+  #modal.show{display:flex}
+  .modal-card{background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;
+    box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .modal-card h3{font-size:16px;font-weight:800}
+  .modal-card p{font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.55}
+  .modal-card .acts{display:flex;gap:8px;margin-top:16px}
+  .modal-card .acts .btn{flex:1}
+
+  .setup-bar{
+    border:1px solid #F0DFB0;background:var(--warn-bg);border-radius:14px;padding:14px;margin-bottom:12px;
+  }
+  .setup-bar h3{font-size:14px;font-weight:800;color:var(--warn)}
+  .setup-bar p{font-size:12.5px;color:#6B5A2E;margin-top:5px;line-height:1.5}
+  .setup-bar .rowline{margin-top:10px}
+  .setup-bar input{
+    flex:1;min-width:180px;border:1px solid #E5D6A8;border-radius:10px;padding:10px 12px;background:#fff;font-size:13px;
+  }
+  .foot{margin-top:18px;text-align:center;font-size:11.5px;color:#9AA3B2;line-height:1.7}
+
+  /* ---------- 인쇄(A4 세로) ---------- */
+  #printRoot{display:none}
+  @media print{
+    @page{size:A4 portrait;margin:14mm 12mm 12mm}
+    html,body{background:#fff !important}
+    body > *:not(#printRoot){display:none !important}
+    #printRoot{display:block !important;color:#000;font-family:"바탕","Batang","Apple SD Gothic Neo","Malgun Gothic",serif}
+    .p-school{font-size:10pt;font-weight:700;text-align:center;letter-spacing:2px;margin-bottom:6mm}
+    .p-title{font-size:20pt;font-weight:800;text-align:center;letter-spacing:2px;margin:0 0 8mm}
+    .p-meta{font-size:10.5pt;line-height:1.9;margin-bottom:3mm}
+    .p-meta b{font-weight:800}
+    .p-notice{font-size:10pt;line-height:1.7;margin:2mm 0 5mm;padding-left:2mm}
+    table.p-table{width:100%;border-collapse:collapse;table-layout:fixed}
+    table.p-table th,table.p-table td{
+      border:1px solid #000;font-size:9.5pt;padding:1.1mm 1.4mm;vertical-align:middle;
+      text-align:center;line-height:1.25;
+    }
+    table.p-table th{background:#F2F2F2;font-weight:800;font-size:9.5pt}
+    table.p-table tr{break-inside:avoid;page-break-inside:avoid}
+    table.p-table td.c-no{width:12mm}
+    table.p-table td.c-role{width:38mm;text-align:left;padding-left:2mm;word-break:keep-all}
+    table.p-table td.c-name{width:26mm}
+    table.p-table td.c-sign{width:44mm;height:9mm}
+    table.p-table td.c-date{width:26mm}
+    table.p-table td.c-sign img{max-height:7.6mm;max-width:42mm;object-fit:contain}
+    table.p-table thead{display:table-header-group}
+    .p-foot{margin-top:4mm;font-size:9pt;text-align:right;color:#333}
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="brand">
+    <div class="logo">만천</div>
+    <div>
+      <h1>산업안전 회람 서명</h1>
+      <p>만천초등학교 · 위치 확인 후 서명</p>
+    </div>
+    <button id="connChip" class="conn-chip" type="button"><i class="dot"></i><span>연결 확인</span></button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button type="button" data-tab="sign" class="active" role="tab">✍️ 서명하기</button>
+  <button type="button" data-tab="status" role="tab">📋 회람 현황</button>
+  <button type="button" data-tab="admin" role="tab">⚙️ 관리자</button>
+</nav>
+
+<main>
+  <!-- ================= 서명하기 ================= -->
+  <section id="tab-sign">
+    <div id="setupBar" class="setup-bar" hidden>
+      <h3>서버 연결이 필요합니다</h3>
+      <p>관리자가 Apps Script를 배포한 뒤 나온 <b>/exec</b> 주소를 붙여 넣으면 명단과 서명이 저장됩니다.</p>
+      <div class="rowline">
+        <input id="setupUrl" type="url" inputmode="url" autocomplete="off"
+               placeholder="https://script.google.com/macros/s/.../exec">
+        <button id="setupSave" class="btn primary small" type="button">저장</button>
+      </div>
+    </div>
+
+    <div id="docHead" class="doc-head" hidden>
+      <div class="kicker">만천초등학교 · 산업안전 회람</div>
+      <h2 id="docTitle">회람 확인서</h2>
+      <div class="meta">
+        <div class="meta-row"><span class="k">회람자료</span><span class="v" id="docMaterial">-</span></div>
+        <div class="meta-row"><span class="k">회람기간</span><span class="v" id="docPeriod">-</span></div>
+        <div class="meta-row"><span class="k">회람방법</span><span class="v" id="docMethod">-</span></div>
+      </div>
+      <div class="notice-quote" id="docNotice">-</div>
+    </div>
+
+    <div id="geoBox" class="geo checking">
+      <div class="icon">📍</div>
+      <div class="txt">
+        <div class="title">위치를 확인하는 중입니다…</div>
+        <div class="desc">만천초등학교 위치에서만 서명할 수 있습니다.</div>
+        <div class="btn-row">
+          <button id="geoRetry" class="btn small ghost" type="button">📍 내 위치 다시 확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>👤 서명할 교직원 선택</h2>
+      <div class="sub">교직원 연락처 명단에서 본인을 찾아 누르세요.</div>
+      <div style="margin-top:11px">
+        <input id="staffSearch" class="search" type="search" placeholder="이름·직위로 검색" autocomplete="off">
+      </div>
+      <div class="chips" id="groupChips"></div>
+      <div class="staff-list" id="staffList"><div class="empty">명단을 불러오는 중입니다…</div></div>
+    </div>
+
+    <div class="card" id="signCard">
+      <h2>✍️ 서명</h2>
+      <div class="sub" id="selInfo">위에서 본인을 선택하면 서명란과 제출 버튼이 열립니다.</div>
+
+      <div class="field" id="phoneField" hidden>
+        <label for="phoneLast4">연락처 뒤 4자리 <span class="hint">· 본인 확인용</span></label>
+        <input id="phoneLast4" type="text" inputmode="numeric" maxlength="4" placeholder="예: 3256" autocomplete="off">
+      </div>
+
+      <div class="pad-wrap">
+        <div class="pad-frame">
+          <canvas id="pad" aria-label="서명란"></canvas>
+          <div class="pad-ph" id="padPh">여기에 손가락 또는 S펜으로 서명해 주세요</div>
+          <div class="locked-overlay" id="padLock" hidden>
+            🔒 위치 확인 후 서명할 수 있습니다
+            <small>만천초등학교 근처에서 다시 시도해 주세요</small>
+          </div>
+        </div>
+        <div class="pad-tools">
+          <button id="padClear" class="btn small ghost" type="button">🧽 지우기</button>
+          <span class="grow"></span>
+          <span class="hint" style="font-size:12px;color:#9AA3B2">서명 후 제출</span>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button id="submitBtn" class="big-submit" type="button" disabled>서명 제출하기</button>
+        <div class="why" id="whyText">위치를 확인하고 본인을 선택해 주세요.</div>
+      </div>
+    </div>
+
+    <div class="foot">
+      서명은 만천초등학교 위치에서만 기록됩니다.<br>
+      문의: 만천초등학교 행정실
+    </div>
+  </section>
+
+  <!-- ================= 현황 ================= -->
+  <section id="tab-status" hidden>
+    <div class="card">
+      <div class="progress-top">
+        <div>
+          <h2>📋 회람 현황</h2>
+          <div class="sub" id="statusSub">명단을 불러오는 중입니다…</div>
+        </div>
+        <div class="progress-num"><span id="doneNum">0</span><small id="doneTotal">/ 0명</small></div>
+      </div>
+      <div class="bar"><i id="progressBar"></i></div>
+      <div class="rowline" style="margin-top:12px">
+        <div class="chips" id="statusChips" style="margin:0"></div>
+        <span style="flex:1"></span>
+        <button id="refreshBtn" class="btn small ghost" type="button">🔄 새로고침</button>
+      </div>
+      <div class="sig-rows" id="sigRows"><div class="empty">불러오는 중…</div></div>
+      <div style="margin-top:14px">
+        <button id="printBtn" class="btn primary block" type="button">🖨️ 회람 확인서 인쇄 / PDF 저장</button>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:#9AA3B2;line-height:1.6">
+        휴대폰에서는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 파일로 받을 수 있습니다. A4 세로에 맞춰 인쇄됩니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 관리자 ================= -->
+  <section id="tab-admin" hidden>
+    <div class="card">
+      <h2>🔒 관리자 잠금</h2>
+      <div class="sub">관리자 비밀번호를 입력하면 회람 설정과 서명 관리를 할 수 있습니다.</div>
+      <div class="lockbox" style="margin-top:12px">
+        <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="8"
+               placeholder="●●●●" autocomplete="off">
+        <button id="pinBtn" class="btn primary block" type="button">잠금 해제</button>
+      </div>
+    </div>
+
+    <div id="adminPanel" hidden>
+      <div class="card">
+        <h2>📝 회람 내용</h2>
+        <div class="field"><label for="edTitle">제목</label><input id="edTitle" type="text"></div>
+        <div class="field"><label for="edMaterial">1. 회람자료</label><input id="edMaterial" type="text"></div>
+        <div class="field"><label for="edPeriod">2. 회람기간</label><input id="edPeriod" type="text"></div>
+        <div class="field"><label for="edMethod">3. 회람방법</label><input id="edMethod" type="text"></div>
+        <div class="field"><label for="edNotice">확인 문구</label><textarea id="edNotice" rows="3"></textarea></div>
+      </div>
+
+      <div class="card">
+        <h2>📍 위치 조건</h2>
+        <div class="sub">중심 좌표에서 정한 반경 안에서만 서명할 수 있습니다.</div>
+        <div class="two" style="margin-top:12px">
+          <div class="field" style="margin:0"><label for="edLat">위도</label><input id="edLat" type="text" inputmode="decimal"></div>
+          <div class="field" style="margin:0"><label for="edLng">경도</label><input id="edLng" type="text" inputmode="decimal"></div>
+        </div>
+        <div class="rowline" style="margin-top:9px">
+          <button id="setHereBtn" class="btn small ghost" type="button">📍 현재 내 위치로 설정</button>
+          <button id="resetCenterBtn" class="btn small ghost" type="button">학교 좌표로</button>
+        </div>
+        <div class="field">
+          <label for="edRadius">허용 반경</label>
+          <select id="edRadius">
+            <option value="100">100m</option>
+            <option value="200" selected>200m</option>
+            <option value="300">300m</option>
+            <option value="500">500m</option>
+            <option value="0">위치 제한 없음</option>
+          </select>
+        </div>
+        <div class="switch">
+          <input id="edPhone" type="checkbox">
+          <label for="edPhone">연락처 뒤 4자리 확인 (본인 확인 강화)</label>
+        </div>
+        <button id="saveCampBtn" class="btn primary block" style="margin-top:14px" type="button">💾 설정 저장</button>
+      </div>
+
+      <div class="card">
+        <h2>🧾 서명 관리</h2>
+        <div class="sub" id="adminSigSub">-</div>
+        <div id="adminSigList" style="margin-top:8px"></div>
+        <div class="danger-zone">
+          <button id="resetSigsBtn" class="btn danger block" type="button">🗑️ 이 회람 서명 전체 초기화</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🔗 교직원 공유 링크</h2>
+        <div class="sub">이 링크를 단톡방에 올리면 각자 서버 주소를 넣지 않아도 됩니다.</div>
+        <div style="margin-top:10px"><span class="kbd" id="shareLink">-</span></div>
+        <button id="copyLinkBtn" class="btn ghost block" style="margin-top:10px" type="button">📋 링크 복사</button>
+        <div class="field" style="margin-top:14px">
+          <label for="connUrl">서버 주소 (/exec) <span class="hint">· 바꿀 때만 수정</span></label>
+          <input id="connUrl" type="url" inputmode="url" autocomplete="off">
+          <div class="rowline" style="margin-top:8px">
+            <button id="connSave" class="btn small" type="button">주소 저장</button>
+            <button id="connTest" class="btn small ghost" type="button">연결 테스트</button>
+          </div>
+        </div>
+        <div class="rowline" style="margin-top:14px">
+          <button id="adminLogout" class="btn small ghost" type="button">관리자 잠그기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="printRoot"></div>
+<div id="toast"></div>
+<div id="modal">
+  <div class="modal-card">
+    <h3 id="modalTitle">확인</h3>
+    <p id="modalBody"></p>
+    <div class="acts">
+      <button id="modalCancel" class="btn ghost" type="button">취소</button>
+      <button id="modalOk" class="btn primary" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     설정값
+     ========================================================= */
+  // Apps Script 배포 주소. 비워 두면 '서버 연결' 안내가 뜹니다.
+  // 배포 후 ?script=... 링크로 한 번 열면 각 기기에 저장됩니다.
+  var DEFAULT_SCRIPT_URL = '';
+
+  var SCHOOL_CENTER = { lat: 37.88435, lng: 127.75770 };
+  var GROUP_ORDER = ['관리·행정', '교무·늘봄', '1학년', '2학년', '3학년', '4학년', '5학년', '6학년', '전담·지원', '급식실', '기타 지원'];
+  var LS = { url: 'mc_safety_url_v1', seq: 'mc_safety_seq_v1' };
+  var SS = { pin: 'mc_safety_pin_v1' };
+
+  function $(id) { return document.getElementById(id); }
+  function lsGet(k, def) { try { var v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ssGet(k, def) { try { var v = sessionStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+  /* =========================================================
+     상태
+     ========================================================= */
+  var state = {
+    campaign: null,
+    staff: [],
+    sigs: {},            // seq -> signature
+    loading: false,
+    loadedAt: 0,
+    geo: null,           // {ok, lat, lng, dist, accuracy, error}
+    geoBusy: false,
+    group: '전체',
+    query: '',
+    selectedSeq: null,
+    unlocked: false,
+    pin: ssGet(SS.pin, ''),
+    statusFilter: '전체',
+    adminSigFilter: '전체',
+    drawn: false
+  };
+
+  /* =========================================================
+     서버 연결
+     ========================================================= */
+  function urlFromQuery() {
+    try {
+      var m = /[?&]script=([^&]+)/.exec(String(location.search || ''));
+      if (!m) return '';
+      var u = decodeURIComponent(m[1]);
+      return /^https?:\/\/[^\s]+\/exec$/.test(u) ? u : '';
+    } catch (e) { return ''; }
+  }
+  function scriptUrl() {
+    var q = urlFromQuery();
+    if (q) { if (lsGet(LS.url, '') !== q) lsSet(LS.url, q); return q; }
+    var saved = String(lsGet(LS.url, '') || '').trim();
+    if (saved && !/^https?:\/\/[^\s]+\/exec$/.test(saved)) saved = '';
+    return saved || String(DEFAULT_SCRIPT_URL || '').trim();
+  }
+  function joining(u) { return u.indexOf('?') >= 0 ? '&' : '?'; }
+
+  function fetchJson(url, opt) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    var options = opt || {};
+    if (ctrl) options.signal = ctrl.signal;
+    options.cache = 'no-store';
+    return fetch(url, options)
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (txt) {
+        clearTimeout(timer);
+        try { return JSON.parse(txt); }
+        catch (e) { throw new Error('서버 응답을 읽지 못했습니다.'); }
+      }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function apiGet(params) {
+    var url = scriptUrl();
+    if (!url) return Promise.reject(new Error('NO_URL'));
+    var qs = Object.keys(params).map(function (k) {
+      return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+    }).join('&');
+    return fetchJson(url + joining(url) + qs + '&_=' + Date.now());
+  }
+  function apiPost(body) {
+    var url = scriptUrl();
+    if (!url) return Promise.reject(new Error('NO_URL'));
+    return fetchJson(url, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+  }
+
+  var ERR = {
+    NO_URL: '서버 주소가 없습니다. ⚙️ 관리자에서 /exec 주소를 넣어 주세요.',
+    OUT_OF_RANGE: '만천초등학교 반경 밖에서는 서명할 수 없습니다.',
+    NO_LOCATION: '위치를 확인하지 못했습니다. 위치 권한을 허용해 주세요.',
+    PHONE_MISMATCH: '연락처 뒤 4자리가 명단과 다릅니다.',
+    STAFF_NOT_FOUND: '명단에서 찾을 수 없는 번호입니다. 새로고침해 주세요.',
+    BAD_SIGNATURE: '서명을 다시 해 주세요.',
+    SIGNATURE_TOO_LARGE: '서명이 너무 큽니다. 지우고 조금 작게 다시 서명해 주세요.',
+    PIN_MISMATCH: '비밀번호가 맞지 않습니다.',
+    NO_ACTIVE_CAMPAIGN: '진행 중인 회람이 없습니다.',
+    LOCK_TIMEOUT: '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.',
+    NOT_FOUND: '이미 지워졌거나 없는 서명입니다.',
+    BAD_REQUEST: '입력한 내용을 확인해 주세요.',
+    SERVER_ERROR: '시트 쪽에 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.',
+    NETWORK: '서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.'
+  };
+  function errText(err) {
+    if (!err) return ERR.NETWORK;
+    if (err.message === 'NO_URL') return ERR.NO_URL;
+    if (err.message) {
+      if (err.message.indexOf('Failed to fetch') >= 0 || err.name === 'AbortError' || err.message === 'Load failed') return ERR.NETWORK;
+      return err.message;
+    }
+    return ERR.NETWORK;
+  }
+  function resErr(r) {
+    if (!r) return ERR.NETWORK;
+    if (r.message) return r.message;
+    return ERR[r.error] || ('오류: ' + (r.error || '알 수 없음'));
+  }
+
+  /* =========================================================
+     유틸
+     ========================================================= */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function haversine(lat1, lng1, lat2, lng2) {
+    var R = 6371000, toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function toast(msg, kind, ms) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'show' + (kind ? ' ' + kind : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.className = ''; }, ms || 2600);
+  }
+  function confirmBox(title, body, okLabel) {
+    return new Promise(function (resolve) {
+      $('modalTitle').textContent = title;
+      $('modalBody').textContent = body;
+      $('modalOk').textContent = okLabel || '확인';
+      $('modal').classList.add('show');
+      function done(v) {
+        $('modal').classList.remove('show');
+        $('modalOk').removeEventListener('click', yes);
+        $('modalCancel').removeEventListener('click', no);
+        $('modal').removeEventListener('click', backdrop);
+        resolve(v);
+      }
+      function yes() { done(true); }
+      function no() { done(false); }
+      function backdrop(e) { if (e.target === $('modal')) done(false); }
+      $('modalOk').addEventListener('click', yes);
+      $('modalCancel').addEventListener('click', no);
+      $('modal').addEventListener('click', backdrop);
+    });
+  }
+  function groupRank(g) {
+    var i = GROUP_ORDER.indexOf(g);
+    return i < 0 ? 99 : i;
+  }
+
+  /* =========================================================
+     탭
+     ========================================================= */
+  var tabs = document.querySelectorAll('.tabs button');
+  Array.prototype.forEach.call(tabs, function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+  });
+  function switchTab(name) {
+    Array.prototype.forEach.call(tabs, function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === name);
+    });
+    ['sign', 'status', 'admin'].forEach(function (n) {
+      $('tab-' + n).hidden = (n !== name);
+    });
+    if (name === 'status') renderStatus();
+    if (name === 'admin') renderAdmin();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* =========================================================
+     위치
+     ========================================================= */
+  function campCenter() {
+    var c = state.campaign;
+    if (!c || c.lat === null || c.lat === undefined || c.lng === null || c.lng === undefined) return null;
+    return { lat: Number(c.lat), lng: Number(c.lng) };
+  }
+  function radius() {
+    var c = state.campaign;
+    return c ? Number(c.radiusM || 0) : 200;
+  }
+  function inside() {
+    if (!state.campaign) return false;
+    if (!(radius() > 0)) return true;
+    var ctr = campCenter();
+    if (!ctr) return true;
+    var g = state.geo;
+    if (!g || !g.ok) return false;
+    return g.dist <= radius();
+  }
+
+  function setGeoBox(kind, title, desc) {
+    var box = $('geoBox');
+    box.className = 'geo ' + kind;
+    box.querySelector('.icon').textContent = kind === 'ok' ? '✅' : (kind === 'lock' ? '🔒' : (kind === 'warn' ? '⚠️' : '📍'));
+    box.querySelector('.title').textContent = title;
+    box.querySelector('.desc').textContent = desc || '';
+  }
+
+  function requestGeo(silent) {
+    if (!('geolocation' in navigator)) {
+      setGeoBox('warn', '이 브라우저에서는 위치를 쓸 수 없습니다', '크롬·사파리 최신 버전에서 열어 주세요.');
+      updateGate();
+      return;
+    }
+    if (!state.geoBusy) {
+      state.geoBusy = true;
+      if (!silent) setGeoBox('checking', '위치를 확인하는 중입니다…', '잠시만 기다려 주세요.');
+    }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      state.geoBusy = false;
+      var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      var ctr = campCenter();
+      var dist = ctr ? haversine(lat, lng, ctr.lat, ctr.lng) : null;
+      state.geo = { ok: true, lat: lat, lng: lng, dist: dist, accuracy: pos.coords.accuracy };
+      renderGeo();
+      updateGate();
+    }, function (err) {
+      state.geoBusy = false;
+      state.geo = { ok: false, error: err && err.code };
+      renderGeo();
+      updateGate();
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  }
+
+  function renderGeo() {
+    var g = state.geo;
+    if (!state.campaign) {
+      setGeoBox('warn', '회람 정보를 불러오지 못했습니다', '아래에서 명단을 다시 불러와 주세요.');
+      return;
+    }
+    if (!(radius() > 0)) {
+      setGeoBox('ok', '위치 제한 없음', '이 회람은 위치 확인 없이 서명할 수 있습니다.');
+      return;
+    }
+    if (!g || !g.ok) {
+      var code = g && g.error;
+      var desc = '브라우저 설정에서 위치 권한을 허용한 뒤 다시 시도해 주세요.';
+      if (code === 1) desc = '위치 권한이 차단되어 있습니다. 주소창 왼쪽 자물쇠(또는 ⓘ) → 위치 → 허용으로 바꾼 뒤 다시 시도해 주세요.';
+      else if (code === 2) desc = '위치를 잡지 못했습니다. 건물 밖이나 창가에서 다시 시도해 주세요.';
+      else if (code === 3) desc = '위치 확인 시간이 초과되었습니다. 다시 시도해 주세요.';
+      setGeoBox('lock', '위치를 확인하지 못했습니다', desc);
+      return;
+    }
+    var d = Math.round(g.dist || 0);
+    var acc = g.accuracy ? Math.round(g.accuracy) : null;
+    if (g.dist <= radius()) {
+      setGeoBox('ok', '만천초등학교 위치 확인됨 (약 ' + d + 'm)',
+        '서명할 수 있습니다.' + (acc !== null ? ' (위치 정확도 ±' + acc + 'm)' : ''));
+    } else {
+      setGeoBox('lock', '만천초등학교 반경(' + radius() + 'm) 밖에서는 서명할 수 없습니다',
+        '현재 약 ' + d + 'm 떨어져 있습니다.' + (acc !== null ? ' (정확도 ±' + acc + 'm)' : '') + ' 학교에서 다시 시도해 주세요.');
+    }
+  }
+
+  function updateGate() {
+    var can = inside();
+    var lock = $('padLock');
+    if (lock) lock.hidden = can;
+    var pad = $('pad');
+    if (pad) pad.style.pointerEvents = can ? 'auto' : 'none';
+    updateSubmit();
+  }
+
+  /* =========================================================
+     명단
+     ========================================================= */
+  function groups() {
+    var seen = {}, out = [];
+    state.staff.forEach(function (s) {
+      if (s.group && !seen[s.group]) { seen[s.group] = true; out.push(s.group); }
+    });
+    out.sort(function (a, b) { return groupRank(a) - groupRank(b); });
+    return out;
+  }
+  function renderChips() {
+    var box = $('groupChips');
+    var gs = ['전체'].concat(groups());
+    var html = gs.map(function (g) {
+      var n = g === '전체' ? state.staff.length : state.staff.filter(function (s) { return s.group === g; }).length;
+      return '<button type="button" class="chip' + (state.group === g ? ' active' : '') + '" data-g="' + esc(g) + '">' +
+        esc(g) + '<span class="n">' + n + '</span></button>';
+    }).join('');
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('.chip'), function (b) {
+      b.addEventListener('click', function () {
+        state.group = b.getAttribute('data-g');
+        renderChips();
+        renderStaff();
+      });
+    });
+  }
+  function visibleStaff() {
+    var q = state.query.trim().toLowerCase();
+    return state.staff.filter(function (s) {
+      if (state.group !== '전체' && s.group !== state.group) return false;
+      if (!q) return true;
+      return (s.name + ' ' + s.role + ' ' + s.duty).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function renderStaff() {
+    var list = $('staffList');
+    var arr = visibleStaff();
+    if (!state.staff.length) {
+      list.innerHTML = '<div class="empty">명단을 불러오지 못했습니다. 새로고침해 주세요.</div>';
+      return;
+    }
+    if (!arr.length) {
+      list.innerHTML = '<div class="empty">‘' + esc(state.query) + '’에 해당하는 교직원이 없습니다.</div>';
+      return;
+    }
+    list.innerHTML = arr.map(function (s) {
+      var signed = !!state.sigs[s.seq];
+      var badge = signed ? '<span class="badge">서명완료</span>' : '';
+      return '<button type="button" class="staff-item' + (state.selectedSeq === s.seq ? ' sel' : '') + '" data-seq="' + s.seq + '">' +
+        '<span class="no">' + s.seq + '</span>' +
+        '<span class="who"><span class="nm">' + esc(s.name) + '</span>' +
+        '<span class="rl">' + esc([s.role, s.duty].filter(Boolean).join(' · ')) + '</span></span>' +
+        badge + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('.staff-item'), function (b) {
+      b.addEventListener('click', function () {
+        selectStaff(parseInt(b.getAttribute('data-seq'), 10));
+      });
+    });
+  }
+  function currentStaff() {
+    if (!state.selectedSeq) return null;
+    for (var i = 0; i < state.staff.length; i++) if (state.staff[i].seq === state.selectedSeq) return state.staff[i];
+    return null;
+  }
+  function selectStaff(seq) {
+    state.selectedSeq = seq;
+    lsSet(LS.seq, String(seq));
+    renderStaff();
+    renderSelInfo();
+    updateGate();
+  }
+  function renderSelInfo() {
+    var s = currentStaff();
+    if (!s) {
+      $('selInfo').textContent = '위에서 본인을 선택하면 서명란과 제출 버튼이 열립니다.';
+      $('phoneField').hidden = true;
+      return;
+    }
+    var already = state.sigs[s.seq];
+    var txt = '선택: ' + s.name + ' (' + (s.role || s.group || '') + ')';
+    if (already) txt += ' · 이미 서명했습니다 (' + already.signedDate + '). 다시 서명하면 새 서명으로 바뀝니다.';
+    $('selInfo').textContent = txt;
+    $('phoneField').hidden = !(state.campaign && state.campaign.requirePhoneLast4);
+  }
+  function updateSubmit() {
+    var btn = $('submitBtn'), why = $('whyText');
+    var s = currentStaff();
+    var reasons = [];
+    if (!scriptUrl()) reasons.push('서버를 연결해 주세요');
+    if (!state.campaign) reasons.push('회람 정보를 불러오는 중');
+    if (!s) reasons.push('본인을 선택해 주세요');
+    if (state.campaign && radius() > 0 && !inside()) reasons.push('위치 확인이 필요합니다');
+    if (!state.drawn) reasons.push('서명을 해 주세요');
+    if (state.campaign && state.campaign.requirePhoneLast4 && s) {
+      var v = ($('phoneLast4').value || '').replace(/[^0-9]/g, '');
+      if (v.length !== 4) reasons.push('연락처 뒤 4자리를 넣어 주세요');
+    }
+    var ok = reasons.length === 0 && !state.loading;
+    btn.disabled = !ok;
+    why.textContent = ok ? (s ? s.name + ' 님으로 제출합니다.' : '') : reasons.join(' · ');
+  }
+
+  /* =========================================================
+     서명 패드
+     ========================================================= */
+  var pad = $('pad'), pctx = pad.getContext('2d');
+  var drawing = false, lastPt = null, padDpr = 1;
+
+  function setupPad() {
+    var rect = pad.getBoundingClientRect();
+    var w = Math.max(240, Math.round(rect.width || 320));
+    var h = 180;
+    padDpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    pad.width = Math.round(w * padDpr);
+    pad.height = Math.round(h * padDpr);
+    pad.style.height = h + 'px';
+    pctx.setTransform(padDpr, 0, 0, padDpr, 0, 0);
+    pctx.clearRect(0, 0, w, h);
+    pctx.lineWidth = 2.4;
+    pctx.lineCap = 'round';
+    pctx.lineJoin = 'round';
+    pctx.strokeStyle = '#12161C';
+    state.drawn = false;
+    $('padPh').classList.remove('hide');
+    updateSubmit();
+  }
+  function padPoint(e) {
+    var r = pad.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  pad.addEventListener('pointerdown', function (e) {
+    if (!inside()) return;
+    drawing = true;
+    pad.setPointerCapture(e.pointerId);
+    lastPt = padPoint(e);
+    pctx.beginPath();
+    pctx.arc(lastPt.x, lastPt.y, 1.1, 0, Math.PI * 2);
+    pctx.fillStyle = '#12161C';
+    pctx.fill();
+    state.drawn = true;
+    $('padPh').classList.add('hide');
+    updateSubmit();
+  });
+  pad.addEventListener('pointermove', function (e) {
+    if (!drawing || !lastPt) return;
+    var p = padPoint(e);
+    pctx.beginPath();
+    pctx.moveTo(lastPt.x, lastPt.y);
+    pctx.lineTo(p.x, p.y);
+    pctx.stroke();
+    lastPt = p;
+  });
+  function endStroke() { drawing = false; lastPt = null; }
+  pad.addEventListener('pointerup', endStroke);
+  pad.addEventListener('pointercancel', endStroke);
+  pad.addEventListener('pointerleave', function () { if (drawing) endStroke(); });
+
+  $('padClear').addEventListener('click', function () { setupPad(); });
+
+  function bounds() {
+    var w = pad.width, h = pad.height;
+    var data = pctx.getImageData(0, 0, w, h).data;
+    var minX = w, minY = h, maxX = -1, maxY = -1;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 8) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  }
+  function signatureDataUrl() {
+    var b = bounds();
+    if (!b) return '';
+    var padX = Math.round(10 * padDpr), padY = Math.round(6 * padDpr);
+    var sw = b.w + padX * 2, sh = b.h + padY * 2;
+    var sx = b.x - padX, sy = b.y - padY;
+    var maxW = 380, maxH = 150;
+    var scale = Math.min(1, maxW / sw, maxH / sh);
+    var out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(sw * scale));
+    out.height = Math.max(1, Math.round(sh * scale));
+    var octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
+    octx.drawImage(pad, sx, sy, sw, sh, 0, 0, out.width, out.height);
+    return out.toDataURL('image/png');
+  }
+
+  /* =========================================================
+     데이터 로드
+     ========================================================= */
+  function loadState(opts) {
+    opts = opts || {};
+    if (!scriptUrl()) {
+      $('setupBar').hidden = false;
+      $('setupUrl').value = '';
+      setGeoBox('warn', '서버 연결이 필요합니다', '관리자에게 받은 /exec 주소를 위에 넣어 주세요.');
+      $('staffList').innerHTML = '<div class="empty">서버를 연결하면 명단이 나옵니다.</div>';
+      $('connChip').classList.remove('on');
+      $('connChip').querySelector('span').textContent = '미연결';
+      updateSubmit();
+      return Promise.resolve();
+    }
+    $('setupBar').hidden = true;
+    state.loading = true;
+    updateSubmit();
+    if (!opts.silent) {
+      $('staffList').innerHTML = '<div class="empty">명단을 불러오는 중입니다…</div>';
+    }
+    return apiPost({ action: 'state' })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error(resErr(r));
+        applyState(r);
+        $('connChip').classList.add('on');
+        $('connChip').querySelector('span').textContent = '연결됨';
+        state.loading = false;
+        state.loadedAt = Date.now();
+        renderAll();
+        if (!state.geo && !state.geoBusy) requestGeo(true);
+        updateSubmit();
+      })
+      .catch(function (err) {
+        state.loading = false;
+        $('connChip').classList.remove('on');
+        $('connChip').querySelector('span').textContent = '연결 실패';
+        if (!opts.silent) {
+          $('staffList').innerHTML = '<div class="empty">' + esc(errText(err)) + '</div>';
+          toast(errText(err), 'err', 3600);
+        }
+        setGeoBox('warn', '서버에 연결하지 못했습니다', '인터넷 연결과 서버 주소를 확인해 주세요.');
+        updateSubmit();
+      });
+  }
+  function applyState(r) {
+    state.campaign = r.campaign || null;
+    state.staff = Array.isArray(r.staff) ? r.staff.slice().sort(function (a, b) { return a.seq - b.seq; }) : [];
+    state.sigs = {};
+    (r.signatures || []).forEach(function (s) { state.sigs[s.seq] = s; });
+    if (state.selectedSeq && !state.staff.some(function (s) { return s.seq === state.selectedSeq; })) {
+      state.selectedSeq = null;
+    }
+    if (!state.selectedSeq) {
+      var remembered = parseInt(lsGet(LS.seq, ''), 10);
+      if (remembered && state.staff.some(function (s) { return s.seq === remembered; })) state.selectedSeq = remembered;
+    }
+  }
+  function renderAll() {
+    renderDoc();
+    renderChips();
+    renderStaff();
+    renderSelInfo();
+    renderGeo();
+    renderStatus();
+    if (state.unlocked) fillAdminForm();
+    updateSubmit();
+  }
+  function renderDoc() {
+    var c = state.campaign;
+    if (!c) { $('docHead').hidden = true; return; }
+    $('docHead').hidden = false;
+    $('docTitle').textContent = c.title || '회람 확인서';
+    $('docMaterial').textContent = c.material || '-';
+    $('docPeriod').textContent = c.period || '-';
+    $('docMethod').textContent = c.method || '-';
+    $('docNotice').textContent = c.noticeText || '';
+  }
+
+  /* =========================================================
+     현황
+     ========================================================= */
+  function renderStatus() {
+    var total = state.staff.length;
+    var done = Object.keys(state.sigs).length;
+    $('doneNum').textContent = done;
+    $('doneTotal').textContent = '/ ' + total + '명';
+    $('progressBar').style.width = total ? Math.round(done / total * 100) + '%' : '0%';
+    $('statusSub').textContent = total ? ('서명 완료 ' + done + ' / ' + total + '명 · 미서명 ' + (total - done) + '명') : '명단을 불러오는 중입니다…';
+
+    var chips = ['전체', '미서명', '서명완료'];
+    $('statusChips').innerHTML = chips.map(function (c) {
+      var n = c === '전체' ? total : (c === '미서명' ? total - done : done);
+      return '<button type="button" class="chip' + (state.statusFilter === c ? ' active' : '') + '" data-f="' + c + '">' + c +
+        '<span class="n">' + n + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call($('statusChips').querySelectorAll('.chip'), function (b) {
+      b.addEventListener('click', function () {
+        state.statusFilter = b.getAttribute('data-f');
+        renderStatus();
+      });
+    });
+
+    var rows = state.staff.filter(function (s) {
+      var signed = !!state.sigs[s.seq];
+      if (state.statusFilter === '미서명') return !signed;
+      if (state.statusFilter === '서명완료') return signed;
+      return true;
+    });
+    if (!state.staff.length) {
+      $('sigRows').innerHTML = '<div class="empty">명단을 불러오지 못했습니다.</div>';
+      return;
+    }
+    if (!rows.length) {
+      $('sigRows').innerHTML = '<div class="empty">해당하는 교직원이 없습니다.</div>';
+      return;
+    }
+    $('sigRows').innerHTML = rows.map(function (s) {
+      var sig = state.sigs[s.seq];
+      var img = sig && sig.sigDataUrl ? '<img alt="서명" src="' + sig.sigDataUrl + '">' : '';
+      return '<div class="sig-row' + (sig ? ' done' : '') + '">' +
+        '<span class="no">' + s.seq + '</span>' +
+        '<span class="who"><span class="nm">' + esc(s.name) + '</span>' +
+        '<span class="rl">' + esc([s.role, s.duty].filter(Boolean).join(' · ')) + '</span></span>' +
+        '<span class="img">' + img + '</span>' +
+        '<span class="dt">' + (sig ? esc(sig.signedDate) : '<span style="color:#C3CCDB">미서명</span>') + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* =========================================================
+     제출
+     ========================================================= */
+  $('submitBtn').addEventListener('click', function () {
+    var s = currentStaff();
+    if (!s) { toast('본인을 먼저 선택해 주세요.', 'err'); return; }
+    if (!inside()) { toast('만천초등학교 위치에서만 서명할 수 있습니다.', 'err'); return; }
+    var sig = signatureDataUrl();
+    if (!sig) { toast('서명을 먼저 해 주세요.', 'err'); return; }
+
+    var body = { action: 'sign', seq: s.seq, sigDataUrl: sig };
+    if (radius() > 0 && state.geo && state.geo.ok) { body.lat = state.geo.lat; body.lng = state.geo.lng; }
+    if (state.campaign && state.campaign.requirePhoneLast4) {
+      body.phoneLast4 = ($('phoneLast4').value || '').replace(/[^0-9]/g, '');
+    }
+
+    var btn = $('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '저장 중…';
+    apiPost(body).then(function (r) {
+      btn.textContent = '서명 제출하기';
+      if (!r || !r.ok) {
+        if (r && r.error === 'OUT_OF_RANGE') { state.geo = state.geo || {}; }
+        throw new Error(resErr(r));
+      }
+      if (r.signature) state.sigs[r.signature.seq] = r.signature;
+      setupPad();
+      renderStaff(); renderSelInfo(); renderStatus();
+      toast(r.updated ? '서명을 새로 저장했습니다.' : '서명이 저장되었습니다. 감사합니다.', 'ok', 3000);
+      updateSubmit();
+    }).catch(function (err) {
+      btn.textContent = '서명 제출하기';
+      updateSubmit();
+      toast(errText(err), 'err', 3800);
+      if (String(err.message || '').indexOf('반경') >= 0) requestGeo();
+    });
+  });
+
+  $('phoneLast4').addEventListener('input', updateSubmit);
+
+  /* =========================================================
+     인쇄
+     ========================================================= */
+  function buildPrint() {
+    var c = state.campaign || {};
+    var rows = state.staff.map(function (s) {
+      var sig = state.sigs[s.seq];
+      var img = sig && sig.sigDataUrl ? '<img alt="" src="' + sig.sigDataUrl + '">' : '';
+      return '<tr>' +
+        '<td class="c-no">' + s.seq + '</td>' +
+        '<td class="c-role">' + esc(s.role || '') + '</td>' +
+        '<td class="c-name">' + esc(s.name) + '</td>' +
+        '<td class="c-sign">' + img + '</td>' +
+        '<td class="c-date">' + (sig ? esc(sig.signedDate) : '') + '</td>' +
+        '</tr>';
+    }).join('');
+    var html = '' +
+      '<div class="p-school">만천초등학교</div>' +
+      '<div class="p-title">' + esc(c.title || '회람 확인서') + '</div>' +
+      '<div class="p-meta">' +
+        '<div><b>1. 회람자료 :</b> ' + esc(c.material || '') + '</div>' +
+        '<div><b>2. 회람기간 :</b> ' + esc(c.period || '') + '</div>' +
+        '<div><b>3. 회람방법 :</b> ' + esc(c.method || '') + '</div>' +
+      '</div>' +
+      '<div class="p-notice">' + esc(c.noticeText || '') + '</div>' +
+      '<table class="p-table">' +
+        '<thead><tr><th>번호</th><th>직위</th><th>성 명</th><th>서 명</th><th>회람일</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table>' +
+      '<div class="p-foot">서명 완료 ' + Object.keys(state.sigs).length + ' / ' + state.staff.length + '명</div>';
+    $('printRoot').innerHTML = html;
+  }
+  $('printBtn').addEventListener('click', function () {
+    if (!state.staff.length) { toast('명단을 먼저 불러와 주세요.', 'err'); return; }
+    buildPrint();
+    setTimeout(function () { window.print(); }, 120);
+  });
+
+  /* =========================================================
+     관리자
+     ========================================================= */
+  function renderAdmin() {
+    $('adminPanel').hidden = !state.unlocked;
+    $('pinInput').value = '';
+    if (state.unlocked) fillAdminForm();
+  }
+  function fillAdminForm() {
+    var c = state.campaign || {};
+    $('edTitle').value = c.title || '';
+    $('edMaterial').value = c.material || '';
+    $('edPeriod').value = c.period || '';
+    $('edMethod').value = c.method || '';
+    $('edNotice').value = c.noticeText || '';
+    $('edLat').value = (c.lat === null || c.lat === undefined) ? '' : c.lat;
+    $('edLng').value = (c.lng === null || c.lng === undefined) ? '' : c.lng;
+    var r = String(Number(c.radiusM || 0));
+    var sel = $('edRadius');
+    var found = false;
+    Array.prototype.forEach.call(sel.options, function (o) { if (o.value === r) found = true; });
+    if (!found) {
+      var opt = document.createElement('option');
+      opt.value = r; opt.textContent = r + 'm';
+      sel.appendChild(opt);
+    }
+    sel.value = r;
+    $('edPhone').checked = !!c.requirePhoneLast4;
+    renderAdminSigs();
+    var link = location.origin + location.pathname + '?script=' + encodeURIComponent(scriptUrl());
+    $('shareLink').textContent = scriptUrl() ? link : '서버 주소를 먼저 넣어 주세요.';
+    $('connUrl').value = scriptUrl();
+  }
+  function renderAdminSigs() {
+    var done = Object.keys(state.sigs).length;
+    $('adminSigSub').textContent = '서명 완료 ' + done + ' / ' + state.staff.length + '명';
+    var signed = state.staff.filter(function (s) { return !!state.sigs[s.seq]; });
+    if (!signed.length) {
+      $('adminSigList').innerHTML = '<div class="empty">아직 서명이 없습니다.</div>';
+      return;
+    }
+    $('adminSigList').innerHTML = signed.map(function (s) {
+      var sig = state.sigs[s.seq];
+      return '<div class="manage-row">' +
+        '<div class="who"><b>' + esc(s.name) + '</b> <span>' + esc(s.role || '') + ' · ' + esc(sig.signedDate) + '</span></div>' +
+        '<button class="btn small danger" type="button" data-del="' + s.seq + '">삭제</button>' +
+        '</div>';
+    }).join('');
+    Array.prototype.forEach.call($('adminSigList').querySelectorAll('[data-del]'), function (b) {
+      b.addEventListener('click', function () {
+        var seq = parseInt(b.getAttribute('data-del'), 10);
+        var s = state.staff.filter(function (x) { return x.seq === seq; })[0] || { name: '' };
+        confirmBox('서명 삭제', s.name + ' 님의 서명을 지웁니다. 계속할까요?', '삭제').then(function (yes) {
+          if (!yes) return;
+          apiPost({ action: 'adminDeleteSignature', pin: state.pin, seq: seq })
+            .then(function (r) {
+              if (!r || !r.ok) throw new Error(resErr(r));
+              delete state.sigs[seq];
+              renderAll();
+              toast('삭제했습니다.', 'ok');
+            })
+            .catch(function (err) { toast(errText(err), 'err', 3600); });
+        });
+      });
+    });
+  }
+
+  $('pinBtn').addEventListener('click', function () {
+    var pin = ($('pinInput').value || '').trim();
+    if (!pin) { toast('비밀번호를 입력해 주세요.', 'err'); return; }
+    $('pinBtn').disabled = true;
+    apiPost({ action: 'adminCheck', pin: pin }).then(function (r) {
+      $('pinBtn').disabled = false;
+      if (!r || !r.ok) throw new Error(resErr(r));
+      state.unlocked = true;
+      state.pin = pin;
+      ssSet(SS.pin, pin);
+      renderAdmin();
+      toast('관리자 잠금을 풀었습니다.', 'ok');
+    }).catch(function (err) {
+      $('pinBtn').disabled = false;
+      toast(errText(err), 'err', 3200);
+    });
+  });
+  $('pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pinBtn').click(); });
+
+  $('setHereBtn').addEventListener('click', function () {
+    if (!state.geo || !state.geo.ok) { requestGeo(); toast('위치를 확인하는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+    $('edLat').value = state.geo.lat.toFixed(6);
+    $('edLng').value = state.geo.lng.toFixed(6);
+    toast('현재 위치를 중심 좌표로 넣었습니다.', 'ok');
+  });
+  $('resetCenterBtn').addEventListener('click', function () {
+    $('edLat').value = SCHOOL_CENTER.lat;
+    $('edLng').value = SCHOOL_CENTER.lng;
+  });
+
+  $('saveCampBtn').addEventListener('click', function () {
+    var body = {
+      action: 'adminSaveCampaign',
+      pin: state.pin,
+      title: $('edTitle').value,
+      material: $('edMaterial').value,
+      period: $('edPeriod').value,
+      method: $('edMethod').value,
+      noticeText: $('edNotice').value,
+      radiusM: $('edRadius').value,
+      requirePhoneLast4: $('edPhone').checked
+    };
+    if ($('edLat').value.trim() !== '') body.lat = $('edLat').value.trim();
+    if ($('edLng').value.trim() !== '') body.lng = $('edLng').value.trim();
+    $('saveCampBtn').disabled = true;
+    apiPost(body).then(function (r) {
+      $('saveCampBtn').disabled = false;
+      if (!r || !r.ok) throw new Error(resErr(r));
+      if (r.campaign) state.campaign = r.campaign;
+      renderAll();
+      toast('설정을 저장했습니다.', 'ok');
+    }).catch(function (err) {
+      $('saveCampBtn').disabled = false;
+      toast(errText(err), 'err', 3600);
+    });
+  });
+
+  $('resetSigsBtn').addEventListener('click', function () {
+    confirmBox('서명 전체 초기화', '이 회람의 서명 ' + Object.keys(state.sigs).length + '건을 모두 지웁니다. 되돌릴 수 없습니다.', '초기화').then(function (yes) {
+      if (!yes) return;
+      apiPost({ action: 'adminResetSignatures', pin: state.pin }).then(function (r) {
+        if (!r || !r.ok) throw new Error(resErr(r));
+        state.sigs = {};
+        renderAll();
+        toast(r.removed + '건을 지웠습니다.', 'ok');
+      }).catch(function (err) { toast(errText(err), 'err', 3600); });
+    });
+  });
+
+  $('adminLogout').addEventListener('click', function () {
+    state.unlocked = false;
+    state.pin = '';
+    ssSet(SS.pin, '');
+    renderAdmin();
+    toast('관리자 잠금을 다시 걸었습니다.');
+  });
+
+  $('copyLinkBtn').addEventListener('click', function () {
+    var link = $('shareLink').textContent;
+    if (!scriptUrl() || link === '-') { toast('서버 주소를 먼저 저장해 주세요.', 'err'); return; }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = link; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('링크를 복사했습니다.', 'ok'); }
+      catch (e) { toast('복사하지 못했습니다. 길게 눌러 복사해 주세요.', 'err'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(function () { toast('링크를 복사했습니다.', 'ok'); }, fallback);
+    } else fallback();
+  });
+
+  $('connSave').addEventListener('click', function () {
+    var u = ($('connUrl').value || '').trim();
+    if (!/^https?:\/\/[^\s]+\/exec$/.test(u)) { toast('/exec 로 끝나는 주소를 넣어 주세요.', 'err', 3200); return; }
+    lsSet(LS.url, u);
+    toast('주소를 저장했습니다.', 'ok');
+    loadState();
+  });
+  $('connTest').addEventListener('click', function () {
+    var u = scriptUrl();
+    if (!u) { toast('서버 주소가 없습니다.', 'err'); return; }
+    fetchJson(u + joining(u) + 'action=ping&_=' + Date.now())
+      .then(function (r) { toast(r && r.ok ? '서버 연결 정상 (' + (r.serverTime || '') + ')' : '서버 응답이 이상합니다.', r && r.ok ? 'ok' : 'err', 3200); })
+      .catch(function (err) { toast(errText(err), 'err', 3400); });
+  });
+
+  /* =========================================================
+     그 밖의 버튼
+     ========================================================= */
+  $('setupSave').addEventListener('click', function () {
+    var u = ($('setupUrl').value || '').trim();
+    if (!/^https?:\/\/[^\s]+\/exec$/.test(u)) { toast('/exec 로 끝나는 주소를 넣어 주세요.', 'err', 3200); return; }
+    lsSet(LS.url, u);
+    toast('서버를 연결했습니다.', 'ok');
+    loadState();
+  });
+  $('setupUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('setupSave').click(); });
+  $('geoRetry').addEventListener('click', function () { requestGeo(); });
+  $('refreshBtn').addEventListener('click', function () {
+    loadState().then(function () { toast('새로고침했습니다.'); });
+  });
+  $('connChip').addEventListener('click', function () {
+    loadState().then(function () {
+      if (state.loadedAt) toast('서버에 연결되었습니다.', 'ok');
+    });
+  });
+  $('staffSearch').addEventListener('input', function () {
+    state.query = $('staffSearch').value || '';
+    renderStaff();
+  });
+
+  /* =========================================================
+     시작
+     ========================================================= */
+  function boot() {
+    setupPad();
+    renderGeo();
+    loadState();
+    window.addEventListener('resize', function () {
+      var wasEmpty = !state.drawn;
+      if (wasEmpty) setupPad();
+    });
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () { if (!state.drawn) setupPad(); }, 260);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && state.loadedAt && (Date.now() - state.loadedAt) > 120000) loadState({ silent: true });
+    });
+    setInterval(function () {
+      if (document.hidden) return;
+      if ($('tab-status').hidden && $('tab-admin').hidden) return;
+      loadState({ silent: true });
+    }, 60000);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
