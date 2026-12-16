@@ -13,7 +13,7 @@
  *  4) 프로젝트 설정 → 스크립트 속성 에 ADMIN_PIN 값을 추가합니다(관리자 비밀번호).
  */
 
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 
 /* 스프레드시트 ID. 비워 두면 이 스크립트가 붙어 있는 시트를 사용합니다.
    (시트에 붙이지 않고 독립 스크립트로 만들었다면 아래에 ID를 넣으세요.) */
@@ -60,6 +60,8 @@ function doPost(e) {
     if (action === 'adminSaveCampaign') return adminSaveCampaign_(body);
     if (action === 'adminDeleteSignature') return adminDeleteSignature_(body);
     if (action === 'adminResetSignatures') return adminResetSignatures_(body);
+    if (action === 'adminUpdateStaff') return adminUpdateStaff_(body);
+    if (action === 'adminAddStaff') return adminAddStaff_(body);
 
     return fail_('UNKNOWN_ACTION', '알 수 없는 요청입니다: ' + action);
   } catch (err) {
@@ -541,6 +543,128 @@ function adminResetSignatures_(body) {
       }
     }
     return ok_({ campaignId: campaignId, removed: removed });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+/* ============================================================
+ * 교직원 명단 관리 (인사발령·교체)
+ * ============================================================ */
+/** Staff 행 하나를 찾습니다. */
+function findStaffRow_(seq) {
+  var staffRows = rows_(TAB_STAFF);
+  for (var i = 0; i < staffRows.length; i++) {
+    if (parseInt(staffRows[i].seq, 10) === seq) return staffRows[i];
+  }
+  return null;
+}
+
+/** 연락처 뒤 4자리 입력을 검사합니다. 비어 있으면 '' 을 돌려줍니다. */
+function cleanLast4_(v) {
+  var digits = String(v === undefined || v === null ? '' : v).replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (digits.length !== 4) return null;
+  return digits;
+}
+
+/** 진행 중인 회람에서 이 seq 의 서명을 모두 지웁니다. 지운 건수를 돌려줍니다. */
+function clearSignatureFor_(seq) {
+  var camp = activeCampaign_();
+  if (!camp) return 0;
+  var campaignId = String(camp.campaignId || '');
+  var sh = sheet_(TAB_SIGNATURES);
+  var sigRows = rows_(TAB_SIGNATURES);
+  var removed = 0;
+  for (var i = sigRows.length - 1; i >= 0; i--) {
+    if (String(sigRows[i].campaignId || '') === campaignId && parseInt(sigRows[i].seq, 10) === seq) {
+      sh.deleteRow(sigRows[i]._row);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+function adminUpdateStaff_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+
+  var seq = parseInt(body.seq, 10);
+  if (!seq || seq < 1) return fail_('BAD_REQUEST', '바꿀 교직원을 선택해 주세요.');
+
+  var name = String(body.name === undefined || body.name === null ? '' : body.name).replace(/\s+/g, ' ').trim();
+  if (!name) return fail_('BAD_REQUEST', '성명을 입력해 주세요.');
+
+  var phoneLast4 = null;
+  if (body.phoneLast4 !== undefined && body.phoneLast4 !== null && String(body.phoneLast4).trim() !== '') {
+    phoneLast4 = cleanLast4_(body.phoneLast4);
+    if (phoneLast4 === null) return fail_('BAD_REQUEST', '연락처 뒤 4자리는 숫자 4자리로 입력해 주세요.');
+  }
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  try {
+    var staff = findStaffRow_(seq);
+    if (!staff) return fail_('STAFF_NOT_FOUND', '명단에서 찾을 수 없는 번호입니다. 새로고침 후 다시 시도해 주세요.');
+
+    var head = header_(TAB_STAFF);
+    var record = {};
+    for (var i = 0; i < head.length; i++) {
+      var h = head[i];
+      if (!h) continue;
+      record[h] = (staff[h] === undefined || staff[h] === null) ? '' : staff[h];
+    }
+    record.seq = seq;
+    record.name = name;
+    if (body.role !== undefined) record.role = String(body.role === null ? '' : body.role).trim();
+    if (body.duty !== undefined) record.duty = String(body.duty === null ? '' : body.duty).trim();
+    if (body.group !== undefined) record.group = String(body.group === null ? '' : body.group).trim();
+    if (phoneLast4) record.phoneLast4 = phoneLast4;
+    if (truthy_(body.clearPhoneLast4)) record.phoneLast4 = '';
+    updateRowByHeader_(TAB_STAFF, staff._row, record);
+
+    var cleared = 0;
+    if (truthy_(body.clearSignature)) cleared = clearSignatureFor_(seq);
+
+    var updated = staffPublic_([record])[0];
+    return ok_({ staff: updated, clearedSignatures: cleared });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+function adminAddStaff_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+
+  var name = String(body.name === undefined || body.name === null ? '' : body.name).replace(/\s+/g, ' ').trim();
+  if (!name) return fail_('BAD_REQUEST', '성명을 입력해 주세요.');
+
+  var phoneLast4 = '';
+  if (body.phoneLast4 !== undefined && body.phoneLast4 !== null && String(body.phoneLast4).trim() !== '') {
+    phoneLast4 = cleanLast4_(body.phoneLast4);
+    if (phoneLast4 === null) return fail_('BAD_REQUEST', '연락처 뒤 4자리는 숫자 4자리로 입력해 주세요.');
+  }
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  try {
+    var staffRows = rows_(TAB_STAFF);
+    var maxSeq = 0;
+    for (var i = 0; i < staffRows.length; i++) {
+      var n = parseInt(staffRows[i].seq, 10);
+      if (isFinite(n) && n > maxSeq) maxSeq = n;
+    }
+    var record = {
+      seq: maxSeq + 1,
+      name: name,
+      role: String(body.role === undefined || body.role === null ? '' : body.role).trim(),
+      duty: String(body.duty === undefined || body.duty === null ? '' : body.duty).trim(),
+      group: String(body.group === undefined || body.group === null ? '' : body.group).trim(),
+      phoneLast4: phoneLast4
+    };
+    appendByHeader_(TAB_STAFF, record);
+    return ok_({ staff: staffPublic_([record])[0] });
   } finally {
     try { lock.releaseLock(); } catch (err) {}
   }

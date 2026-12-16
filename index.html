@@ -97,8 +97,17 @@
     background:linear-gradient(180deg,#F7FAFF,#F2F6FD);
     padding:14px 16px;margin-bottom:12px;
   }
+  .doc-top{display:flex;align-items:flex-start;gap:10px}
+  .doc-top-txt{flex:1;min-width:0}
   .doc-head .kicker{font-size:11.5px;font-weight:800;color:var(--navy);letter-spacing:.4px}
   .doc-head h2{font-size:19px;font-weight:800;letter-spacing:-.6px;margin-top:4px}
+  .doc-qr{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--muted)}
+  .doc-qr img{display:block;width:68px;height:68px;border-radius:6px;border:1px solid #D5E1F2;background:#fff;padding:2px}
+  .doc-qr span{font-size:10px;font-weight:700;letter-spacing:-.2px;line-height:1.1}
+  @media (min-width:640px){
+    .doc-qr img{width:96px;height:96px;border-radius:9px;border-width:1.5px;padding:3px}
+    .doc-qr span{font-size:11.5px}
+  }
   .doc-head .meta{display:grid;gap:6px;margin-top:10px}
   .meta-row{display:flex;gap:8px;font-size:13px;line-height:1.45}
   .meta-row .k{flex:0 0 62px;color:var(--muted);font-weight:700}
@@ -296,6 +305,21 @@
   .manage-row .who{flex:1;min-width:0;font-size:13.5px}
   .manage-row .who b{font-weight:800}
   .manage-row .who span{color:var(--muted);font-size:12px}
+  .staff-manage-tools{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .staff-manage-tools input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#FBFCFE;color:var(--ink);font-size:14px}
+  .staff-manage-list{margin-top:10px;max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:#fff;overscroll-behavior:contain}
+  .staff-manage-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-2);padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+  .staff-manage-row:last-child{border-bottom:0}
+  .staff-manage-row:hover,.staff-manage-row:focus-visible{background:#F4F8FF}
+  .staff-manage-row .no{flex:0 0 28px;font-size:11.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .staff-manage-row .rl{flex:0 0 auto;max-width:88px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .staff-manage-row .nm{flex:1;min-width:0;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .staff-manage-row .meta{flex:0 1 auto;max-width:120px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .staff-manage-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+  #staffModal .modal-card{max-width:400px;max-height:90vh;overflow-y:auto}
+  #staffModal .modal-card .field{margin-top:10px}
+  #staffModal .modal-card p{margin-top:6px}
+  #staffModal .modal-card .acts{margin-top:14px}
   .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
     background:#F2F5FA;border:1px solid var(--line);border-radius:6px;padding:2px 6px;
     word-break:break-all;line-height:1.6;display:inline-block}
@@ -313,9 +337,10 @@
   #toast.ok{background:#137A43}
   #toast.err{background:#B3261E}
 
-  #modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;
+  #modal,#staffModal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;
     align-items:center;justify-content:center;padding:20px;z-index:90}
-  #modal.show{display:flex}
+  #modal.show,#staffModal.show{display:flex}
+  #staffModal{z-index:95}
   .modal-card{background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;
     box-shadow:0 20px 50px rgba(0,0,0,.3)}
   .modal-card h3{font-size:16px;font-weight:800}
@@ -341,14 +366,19 @@
     html,body{background:#fff !important}
     body > *:not(#printRoot){display:none !important}
     #printRoot{display:block !important;color:#000;font-family:"바탕","Batang","Apple SD Gothic Neo","Malgun Gothic",serif}
-    .p-school{font-size:10pt;font-weight:700;text-align:center;letter-spacing:2px;margin-bottom:6mm}
-    .p-title{font-size:20pt;font-weight:800;text-align:center;letter-spacing:2px;margin:0 0 8mm}
+    .p-head{display:grid;grid-template-columns:26mm 1fr 26mm;align-items:center;margin:0 0 3.5mm}
+    .p-head-mid{text-align:center}
+    .p-school{font-size:10pt;font-weight:700;text-align:center;letter-spacing:2px;margin-bottom:3mm}
+    .p-title{font-size:20pt;font-weight:800;text-align:center;letter-spacing:2px;margin:0}
+    .p-qr{justify-self:end;text-align:center;line-height:1}
+    .p-qr img{display:block;width:22mm;height:22mm}
+    .p-qr span{display:block;font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:6.5pt;font-weight:700;color:#333;margin-top:.6mm;letter-spacing:.4px}
     .p-meta{font-size:10.5pt;line-height:1.9;margin-bottom:3mm}
     .p-meta b{font-weight:800}
     .p-notice{font-size:10pt;line-height:1.7;margin:2mm 0 5mm;padding-left:2mm}
     table.p-table{width:100%;border-collapse:collapse;table-layout:fixed}
     table.p-table th,table.p-table td{
-      border:1px solid #000;font-size:9.5pt;padding:1.1mm 1.4mm;vertical-align:middle;
+      border:1px solid #000;font-size:9.5pt;padding:.9mm 1.4mm;vertical-align:middle;
       text-align:center;line-height:1.25;
     }
     table.p-table th{background:#F2F2F2;font-weight:800;font-size:9.5pt}
@@ -397,8 +427,16 @@
     </div>
 
     <div id="docHead" class="doc-head" hidden>
-      <div class="kicker">만천초등학교 · 회람</div>
-      <h2 id="docTitle">회람 확인서</h2>
+      <div class="doc-top">
+        <div class="doc-top-txt">
+          <div class="kicker">만천초등학교 · 회람</div>
+          <h2 id="docTitle">회람 확인서</h2>
+        </div>
+        <a class="doc-qr" id="docQrLink" href="https://hong3256.github.io/mancheon-edu/" target="_blank" rel="noopener" title="모바일 서명 QR — 누르면 서명 화면이 열립니다">
+          <img id="docQr" alt="모바일 서명 QR코드" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAIAAAAslP2oAAAEaElEQVR42u3dwa7TMBCGUYLy/q9cNmyQyMJofmYmPWcNaZr2k6v4Or4+n88P4E8/XQIQBggDhAHCAGGAMEAYIAwQBggDhAHCAGEAwoBn9+l/uK5rxRurWmdy+n5PX/fbjr/l+2DEAGGAMEAYIAwQBggDRrirDtT1fKrT++hV9/WfjpO+r/90/KfzrDr/0893y/fBiAHCAGGAMEAYIAwQBox2p1+g6r5y1X3x9LzEtP1GquYl3vp9MGKAMEAYIAwQBggDhAGj3S7BvzmdD6n69+nzPD2OEQOEAcIAhAHCAGGAMCDo6+YxquYNup4flfZt8xVGDBAGCAOEAcIAYYAwYLT4PMa0++JV8xVd+2Zs34d7yzyJEQOEAcIAYYAwQBggDBihbB5j2v3y0/NM31+f9hyq9PG3fB+MGCAMEAYIA4QBwgBhwGiX5wj9vhBN9++7jj9t/28jBggDhAHCAGGAMABhwF8cr8dIrx+Ytj4hfR1Oj5+Wnt9IzxdVnacRA4QBwgBhgDBAGCAMGGHcc6W6nndUNf9Qdd2mPVeq6nOvel/p62PEAGGAMEAYIAwQBggDRiibx+jaP6HrPvrpft5V6wSmrVtIf3+61qUYMUAYIAwQBggDhAHCgBGO5zG67qNv388hPd+SPp/096TqOniuFPgpBcIAYYAwQBggDHiV+HOl0vMM2/fVrnrdqvfbZdp8lxEDhAHCAGGAMEAYIAwY4U6/wLS/+0/Pe6SPs2Uf7rT0ehUjBggDhAHCAGGAMEAYMMLxPEbXft5V55O+3191HaquW9Xxp0nPjxkxQBggDBAGCAOEAcKAEcr2x9i+7uL0OFXnk75u9uUwYoCfUiAMEAYIA4QBwoDFru37dncdZ9rrpm2/DvbHAD+lQBggDBAGCAOEASvF12M8/fuu+9PT5g227L/RpevzMmKAMEAYIAwQBggDhAEjXFv+bn7a/MbxhQ6vW6i6DlWvO+18rMcAP6VAGCAMEAYIA4QBK7Xtj9E1X1Glav1J1fFP999IPyfq9H1Vfb72xwA/pUAYIAwQBggDhAGvcjyP0fWcn2nrNLpsX49RdZ7p+SsjBggDhAHCAGGAMEAYMMLVtZ6h7Q0PmweYtq/5tOvQ9TwrIwYIA4QBwgBhgDBAGDBC2XqMaaqe75Q+n/TzqdK65mfS30MjBggDhAHCAGGAMEAYMMJddaBp+1RsOX7XeW7fnyR9PkYMEAYIA4QBwgBhgDBghDv9Al3PBao6n/R9+tPzsT/G//lcjBggDBAGCAOEAcIAYcAI97e94ap1CNvXLUzbf73rPI0YIAwQBggDhAHCAGHAaF83j5Heh2HL/hvp46Q/l9PjGDFAGCAMEAYIA4QBwoCV4vMYb90/4VTVffrT4087z/T7tT8G+CkFwgBhgDBAGCAMeJWyeYy37of95HTdQtc6h671DNvni4wYIAwQBggDhAHCAGHACNe09RJgxABhgDBAGCAMEAYIAxAGCAOEAcIAYYAwQBggDBjuF6kVKkYam6Q2AAAAAElFTkSuQmCC">
+          <span>모바일 서명</span>
+        </a>
+      </div>
       <div class="meta">
         <div class="meta-row"><span class="k">회람자료</span><span class="v" id="docMaterial">-</span></div>
         <div class="meta-row"><span class="k">회람기간</span><span class="v" id="docPeriod">-</span></div>
@@ -422,7 +460,7 @@
       <h2>👤 성명 검색</h2>
       <div class="sub">본인 성명을 찾아 선택하세요. 명단 전체는 표시되지 않습니다.</div>
       <div class="search-row">
-        <input id="staffSearch" class="search" type="search" placeholder="성명 입력 (예: 이진홍)" autocomplete="off" enterkeyhint="search">
+        <input id="staffSearch" class="search" type="search" placeholder="성명 입력 (예: 홍길동)" autocomplete="off" enterkeyhint="search">
         <button id="searchBtn" class="btn primary" type="button">🔍 검색</button>
       </div>
       <div id="searchBox"></div>
@@ -443,7 +481,7 @@
       <div id="signBody" hidden>
         <div class="field" id="phoneField" hidden>
           <label for="phoneLast4">연락처 뒤 4자리 <span class="hint">· 본인 확인용</span></label>
-          <input id="phoneLast4" type="text" inputmode="numeric" maxlength="4" placeholder="예: 3256" autocomplete="off">
+          <input id="phoneLast4" type="text" inputmode="numeric" maxlength="4" placeholder="예: 1234" autocomplete="off">
         </div>
 
         <div class="pad-wrap">
@@ -611,6 +649,17 @@
         </div>
       </div>
 
+      <div class="card" id="adminStaffCard">
+        <h2>👥 교직원 명단 관리 <span class="hint" style="font-weight:600">(인사발령·교체)</span></h2>
+        <div class="sub">발령으로 사람이 바뀌면 명단에서 그 사람을 눌러 새 성명·직위·담당으로 바꿀 수 있습니다. 새로 오신 분은 ‘➕ 교직원 추가’로 넣으세요.</div>
+        <div class="staff-manage-tools">
+          <input id="adminStaffSearch" type="search" placeholder="성명·직위·담당·부서로 찾기" autocomplete="off" aria-label="교직원 명단 검색">
+          <button id="adminAddStaffBtn" class="btn small primary" type="button">➕ 교직원 추가</button>
+        </div>
+        <div id="adminStaffList" class="staff-manage-list" aria-live="polite"><div class="empty">명단을 불러오는 중입니다…</div></div>
+        <div class="staff-manage-note">성명이 바뀌면 ‘기존 서명도 함께 초기화’가 자동으로 체크됩니다. 저장하면 새 사람으로 다시 서명받을 수 있습니다.</div>
+      </div>
+
       <div class="card">
         <h2>🧾 서명 관리</h2>
         <div class="sub" id="adminSigSub">-</div>
@@ -662,6 +711,38 @@
   </div>
 </div>
 
+<div id="staffModal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+  <div class="modal-card">
+    <h3 id="staffModalTitle">👤 교직원 정보 변경</h3>
+    <p id="staffModalSub" style="font-size:12.5px;color:var(--muted)">인사발령으로 바뀐 사람의 정보를 고쳐 주세요.</p>
+    <div class="field">
+      <label for="stName">성명 <span class="hint">· 필수</span></label>
+      <input id="stName" type="text" autocomplete="off" enterkeyhint="next">
+    </div>
+    <div class="two">
+      <div class="field"><label for="stRole">직위</label><input id="stRole" type="text" autocomplete="off"></div>
+      <div class="field"><label for="stGroup">부서(집단)</label><input id="stGroup" type="text" autocomplete="off"></div>
+    </div>
+    <div class="field">
+      <label for="stDuty">담당</label>
+      <input id="stDuty" type="text" autocomplete="off" placeholder="예: 3학년 1반 · 세출">
+    </div>
+    <div class="field">
+      <label for="stPhone">새 연락처 뒤 4자리 <span class="hint">· 변경 시만 입력</span></label>
+      <input id="stPhone" type="text" inputmode="numeric" maxlength="4" placeholder="바꿀 때만 4자리 입력" autocomplete="off">
+    </div>
+    <div class="switch" id="stClearWrap">
+      <input id="stClearSig" type="checkbox">
+      <label for="stClearSig">기존 서명도 함께 초기화 <span class="hint" style="font-weight:500;color:var(--muted)">(새 사람으로 다시 서명)</span></label>
+    </div>
+    <div id="stMsg" class="search-hint err" hidden></div>
+    <div class="acts">
+      <button id="stCancel" class="btn ghost" type="button">취소</button>
+      <button id="stSave" class="btn primary" type="button">💾 변경 저장</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -671,6 +752,9 @@
      ========================================================= */
   // Apps Script 배포 주소(기본값). ?script=... 링크로 연 경우나 각 기기에 저장된 주소가 있으면 그쪽이 우선입니다.
   var DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgyQ32KQyvOWgZIvQU6A4zqNWlhu_2AD37rhFj8TH9HoVIkPWtvcVnuYZK_Hfci5ubCw/exec';
+
+  // 회람 확인서(화면·인쇄) 옆에 넣는 모바일 서명 QR — https://hong3256.github.io/mancheon-edu/
+  var QR_APP_SRC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAIAAAAslP2oAAAEaElEQVR42u3dwa7TMBCGUYLy/q9cNmyQyMJofmYmPWcNaZr2k6v4Or4+n88P4E8/XQIQBggDhAHCAGGAMEAYIAwQBggDhAHCAGEAwoBn9+l/uK5rxRurWmdy+n5PX/fbjr/l+2DEAGGAMEAYIAwQBggDRrirDtT1fKrT++hV9/WfjpO+r/90/KfzrDr/0893y/fBiAHCAGGAMEAYIAwQBox2p1+g6r5y1X3x9LzEtP1GquYl3vp9MGKAMEAYIAwQBggDhAGj3S7BvzmdD6n69+nzPD2OEQOEAcIAhAHCAGGAMCDo6+YxquYNup4flfZt8xVGDBAGCAOEAcIAYYAwYLT4PMa0++JV8xVd+2Zs34d7yzyJEQOEAcIAYYAwQBggDBihbB5j2v3y0/NM31+f9hyq9PG3fB+MGCAMEAYIA4QBwgBhwGiX5wj9vhBN9++7jj9t/28jBggDhAHCAGGAMABhwF8cr8dIrx+Ytj4hfR1Oj5+Wnt9IzxdVnacRA4QBwgBhgDBAGCAMGGHcc6W6nndUNf9Qdd2mPVeq6nOvel/p62PEAGGAMEAYIAwQBggDRiibx+jaP6HrPvrpft5V6wSmrVtIf3+61qUYMUAYIAwQBggDhAHCgBGO5zG67qNv388hPd+SPp/096TqOniuFPgpBcIAYYAwQBggDHiV+HOl0vMM2/fVrnrdqvfbZdp8lxEDhAHCAGGAMEAYIAwY4U6/wLS/+0/Pe6SPs2Uf7rT0ehUjBggDhAHCAGGAMEAYMMLxPEbXft5V55O+3191HaquW9Xxp0nPjxkxQBggDBAGCAOEAcKAEcr2x9i+7uL0OFXnk75u9uUwYoCfUiAMEAYIA4QBwoDFru37dncdZ9rrpm2/DvbHAD+lQBggDBAGCAOEASvF12M8/fuu+9PT5g227L/RpevzMmKAMEAYIAwQBggDhAEjXFv+bn7a/MbxhQ6vW6i6DlWvO+18rMcAP6VAGCAMEAYIA4QBK7Xtj9E1X1Glav1J1fFP999IPyfq9H1Vfb72xwA/pUAYIAwQBggDhAGvcjyP0fWcn2nrNLpsX49RdZ7p+SsjBggDhAHCAGGAMEAYMMLVtZ6h7Q0PmweYtq/5tOvQ9TwrIwYIA4QBwgBhgDBAGDBC2XqMaaqe75Q+n/TzqdK65mfS30MjBggDhAHCAGGAMEAYMMJddaBp+1RsOX7XeW7fnyR9PkYMEAYIA4QBwgBhgDBghDv9Al3PBao6n/R9+tPzsT/G//lcjBggDBAGCAOEAcIAYcAI97e94ap1CNvXLUzbf73rPI0YIAwQBggDhAHCAGHAaF83j5Heh2HL/hvp46Q/l9PjGDFAGCAMEAYIA4QBwoCV4vMYb90/4VTVffrT4087z/T7tT8G+CkFwgBhgDBAGCAMeJWyeYy37of95HTdQtc6h671DNvni4wYIAwQBggDhAHCAGHACNe09RJgxABhgDBAGCAMEAYIAxAGCAOEAcIAYYAwQBggDBjuF6kVKkYam6Q2AAAAAElFTkSuQmCC';
 
   var SCHOOL_CENTER = { lat: 37.88435, lng: 127.75770 };
   var LS = { url: 'mc_safety_url_v1' };
@@ -700,6 +784,7 @@
     pin: ssGet(SS.pin, ''),
     statusFilter: '전체',
     adminSigFilter: '전체',
+    adminStaffQuery: '',
     padSeq: null,
     drawn: false
   };
@@ -773,6 +858,7 @@
     NO_ACTIVE_CAMPAIGN: '진행 중인 회람이 없습니다.',
     LOCK_TIMEOUT: '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.',
     NOT_FOUND: '이미 지워졌거나 없는 서명입니다.',
+    UNKNOWN_ACTION: '서버가 이 요청을 모릅니다. Apps Script를 새 버전(Code.gs)으로 다시 배포해 주세요.',
     BAD_REQUEST: '입력한 내용을 확인해 주세요.',
     SERVER_ERROR: '시트 쪽에 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.',
     NETWORK: '서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.'
@@ -1442,8 +1528,14 @@
         '</tr>';
     }).join('');
     var html = '' +
-      '<div class="p-school">만천초등학교</div>' +
-      '<div class="p-title">' + esc(c.title || '회람 확인서') + '</div>' +
+      '<div class="p-head">' +
+        '<div class="p-head-side"></div>' +
+        '<div class="p-head-mid">' +
+          '<div class="p-school">만천초등학교</div>' +
+          '<div class="p-title">' + esc(c.title || '회람 확인서') + '</div>' +
+        '</div>' +
+        '<div class="p-qr"><img alt="모바일 서명 QR" src="' + (QR_APP_SRC || '') + '"><span>모바일 서명</span></div>' +
+      '</div>' +
       '<div class="p-meta">' +
         '<div><b>1. 회람자료 :</b> ' + esc(c.material || '') + '</div>' +
         '<div><b>2. 회람기간 :</b> ' + esc(c.period || '') + '</div>' +
@@ -1518,6 +1610,8 @@
     sel.value = r;
     $('edPhone').checked = !!c.requirePhoneLast4;
     renderAdminSigs();
+    $('adminStaffSearch').value = state.adminStaffQuery || '';
+    renderAdminStaff();
     var link = location.origin + location.pathname + '?script=' + encodeURIComponent(scriptUrl());
     $('shareLink').textContent = scriptUrl() ? link : '서버 주소를 먼저 넣어 주세요.';
     $('connUrl').value = scriptUrl();
@@ -1559,6 +1653,166 @@
   $('pinBtn').addEventListener('click', function () {
     unlockWith($('pinInput').value, 'pinMsg', $('pinBtn'));
   });
+
+  /* ---- 교직원 명단 관리 (인사발령·교체) ---- */
+  var staffEditSeq = null;      // null 이면 추가 모드
+  var staffEditOrigName = '';
+  var staffClearTouched = false;
+
+  function renderAdminStaff() {
+    var box = $('adminStaffList');
+    if (!box) return;
+    if (!state.staff.length) {
+      box.innerHTML = '<div class="empty">명단을 불러오지 못했습니다.</div>';
+      return;
+    }
+    var q = String(state.adminStaffQuery || '').replace(/\s+/g, '').toLowerCase();
+    var list = state.staff.filter(function (s) {
+      if (!q) return true;
+      var hay = [s.name, s.role, s.duty, s.group].join(' ').replace(/\s+/g, '').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">일치하는 교직원이 없습니다.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (s) {
+      var signed = !!state.sigs[s.seq];
+      var meta = [s.duty, s.group].filter(Boolean).join(' · ');
+      return '<button type="button" class="staff-manage-row" data-edit="' + s.seq + '">' +
+        '<span class="no">#' + s.seq + '</span>' +
+        '<span class="rl">' + esc(s.role || '') + '</span>' +
+        '<span class="nm">' + esc(s.name) + '</span>' +
+        (signed ? '<span class="badge">서명완료</span>' : '') +
+        (meta ? '<span class="meta">' + esc(meta) + '</span>' : '') +
+        '</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-edit]'), function (b) {
+      b.addEventListener('click', function () {
+        var seq = parseInt(b.getAttribute('data-edit'), 10);
+        var st = state.staff.filter(function (x) { return x.seq === seq; })[0];
+        if (st) openStaffModal(st);
+      });
+    });
+  }
+
+  function openStaffModal(st) {
+    staffEditSeq = st ? st.seq : null;
+    staffEditOrigName = st ? String(st.name || '') : '';
+    staffClearTouched = false;
+    showGateMsg('stMsg', '');
+    if (st) {
+      $('staffModalTitle').textContent = '👤 교직원 정보 변경';
+      $('staffModalSub').textContent = '#' + st.seq + ' ' + [st.role, st.name].filter(Boolean).join(' ') + ' — 인사발령으로 바뀐 내용으로 고쳐 주세요.';
+      $('stName').value = st.name || '';
+      $('stRole').value = st.role || '';
+      $('stDuty').value = st.duty || '';
+      $('stGroup').value = st.group || '';
+      $('stPhone').value = '';
+      $('stPhone').placeholder = '바꿀 때만 4자리 입력 (그대로 두면 유지)';
+      $('stClearWrap').hidden = false;
+      $('stClearSig').checked = false;
+      $('stClearSig').disabled = !state.sigs[st.seq];
+      $('stSave').textContent = '💾 변경 저장';
+    } else {
+      $('staffModalTitle').textContent = '➕ 교직원 추가';
+      $('staffModalSub').textContent = '새로 오신 교직원을 명단 맨 끝 번호로 추가합니다.';
+      $('stName').value = '';
+      $('stRole').value = '';
+      $('stDuty').value = '';
+      $('stGroup').value = '';
+      $('stPhone').value = '';
+      $('stPhone').placeholder = '4자리 (선택)';
+      $('stClearWrap').hidden = true;
+      $('stClearSig').checked = false;
+      $('stSave').textContent = '➕ 추가 저장';
+    }
+    $('staffModal').classList.add('show');
+    setTimeout(function () { try { $('stName').focus(); } catch (e) {} }, 60);
+  }
+
+  function closeStaffModal() {
+    $('staffModal').classList.remove('show');
+    staffEditSeq = null;
+  }
+
+  function saveStaffEdit() {
+    var name = ($('stName').value || '').replace(/\s+/g, ' ').trim();
+    if (!name) { showGateMsg('stMsg', '성명을 입력해 주세요.'); $('stName').focus(); return; }
+    var phone = ($('stPhone').value || '').replace(/[^0-9]/g, '');
+    if (phone && phone.length !== 4) {
+      showGateMsg('stMsg', '연락처 뒤 4자리는 숫자 4자리로 입력해 주세요.');
+      $('stPhone').focus();
+      return;
+    }
+    showGateMsg('stMsg', '');
+    var isAdd = staffEditSeq === null;
+    var body = {
+      action: isAdd ? 'adminAddStaff' : 'adminUpdateStaff',
+      pin: state.pin,
+      name: name,
+      role: ($('stRole').value || '').trim(),
+      duty: ($('stDuty').value || '').trim(),
+      group: ($('stGroup').value || '').trim(),
+      phoneLast4: phone
+    };
+    if (!isAdd) {
+      body.seq = staffEditSeq;
+      body.clearSignature = $('stClearSig').checked;
+    }
+    var btn = $('stSave');
+    btn.disabled = true;
+    apiPost(body).then(function (r) {
+      btn.disabled = false;
+      if (!r || !r.ok) throw (r || { error: 'SERVER_ERROR' });
+      var st = r.staff;
+      if (st) {
+        if (isAdd) state.staff.push(st);
+        else state.staff = state.staff.map(function (x) { return x.seq === st.seq ? st : x; });
+        state.staff.sort(function (a, b) { return a.seq - b.seq; });
+      }
+      var cleared = r.clearedSignatures || 0;
+      if (!isAdd && body.clearSignature && cleared) delete state.sigs[body.seq];
+      closeStaffModal();
+      renderAdminStaff();
+      renderAdminSigs();
+      renderSearch();
+      renderStatus();
+      updateSubmit();
+      toast(isAdd
+        ? (name + ' 님을 #' + (st ? st.seq : '') + '번으로 추가했습니다.')
+        : (name + ' 님 정보로 바꿨습니다.' + (cleared ? ' 기존 서명을 지웠습니다.' : '')), 'ok', 3600);
+    }).catch(function (err) {
+      btn.disabled = false;
+      if (err && err.error === 'UNKNOWN_ACTION') {
+        var um = '서버(Apps Script)가 아직 새 명단 관리 기능을 모릅니다. 시트의 Apps Script에 새 Code.gs를 붙여 넣고 [배포 → 새 배포]로 다시 배포해 주세요. (앱의 /exec 주소는 그대로입니다)';
+        showGateMsg('stMsg', um);
+        toast(um, 'err', 6000);
+        return;
+      }
+      var m = (err && err.error) ? resErr(err) : errText(err);
+      showGateMsg('stMsg', m);
+      toast(m, 'err', 4200);
+    });
+  }
+
+  $('adminStaffSearch').addEventListener('input', function () {
+    state.adminStaffQuery = $('adminStaffSearch').value || '';
+    renderAdminStaff();
+  });
+  $('adminAddStaffBtn').addEventListener('click', function () { openStaffModal(null); });
+  $('stCancel').addEventListener('click', closeStaffModal);
+  $('stSave').addEventListener('click', saveStaffEdit);
+  $('staffModal').addEventListener('click', function (e) { if (e.target === $('staffModal')) closeStaffModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('staffModal').classList.contains('show')) closeStaffModal();
+  });
+  $('stName').addEventListener('input', function () {
+    if (staffEditSeq === null || staffClearTouched) return;
+    var changed = ($('stName').value || '').trim() !== staffEditOrigName.trim();
+    if (!$('stClearSig').disabled) $('stClearSig').checked = changed;
+  });
+  $('stClearSig').addEventListener('change', function () { staffClearTouched = true; });
   $('pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pinBtn').click(); });
   $('statusPinBtn').addEventListener('click', function () {
     unlockWith($('statusPin').value, 'statusPinMsg', $('statusPinBtn'));
