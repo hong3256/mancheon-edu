@@ -558,9 +558,8 @@
   /* =========================================================
      설정값
      ========================================================= */
-  // Apps Script 배포 주소. 비워 두면 '서버 연결' 안내가 뜹니다.
-  // 배포 후 ?script=... 링크로 한 번 열면 각 기기에 저장됩니다.
-  var DEFAULT_SCRIPT_URL = '';
+  // Apps Script 배포 주소(기본값). ?script=... 링크로 연 경우나 각 기기에 저장된 주소가 있으면 그쪽이 우선입니다.
+  var DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgyQ32KQyvOWgZIvQU6A4zqNWlhu_2AD37rhFj8TH9HoVIkPWtvcVnuYZK_Hfci5ubCw/exec';
 
   var SCHOOL_CENTER = { lat: 37.88435, lng: 127.75770 };
   var GROUP_ORDER = ['관리·행정', '교무·늘봄', '1학년', '2학년', '3학년', '4학년', '5학년', '6학년', '전담·지원', '급식실', '기타 지원'];
