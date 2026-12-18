@@ -321,6 +321,7 @@
   .staff-manage-row:hover{background:#F4F8FF}
   .staff-manage-row.excluded{background:#FAFBFC}
   .staff-manage-row.excluded .nm{color:var(--muted);text-decoration:line-through}
+  .staff-manage-row.excluded .no{color:#B6C0CE}
   .staff-edit{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 2px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:8px}
   .staff-edit:focus-visible{outline:2px solid #B9CBE8;outline-offset:-2px}
   .staff-manage-row .no{flex:0 0 28px;font-size:11.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
@@ -784,7 +785,7 @@
           <button id="adminAddStaffBtn" class="btn small primary" type="button">➕ 교직원 추가</button>
         </div>
         <div id="adminStaffList" class="staff-manage-list" aria-live="polite"><div class="empty">명단을 불러오는 중입니다…</div></div>
-        <div class="staff-manage-note">제외한 교직원은 서명 대상 인원(○○명)·미서명·성명 검색에서 빠지고, ‘포함’을 누르면 다시 돌아옵니다. ‘삭제’는 명단 시트에서 지우며 되돌릴 수 없습니다. 성명이 바뀌면 ‘기존 서명도 함께 초기화’가 자동으로 체크됩니다.</div>
+        <div class="staff-manage-note">제외한 교직원은 서명 대상 인원(○○명)·미서명·성명 검색에서 빠지고, ‘포함’을 누르면 다시 돌아옵니다. 번호는 제외된 분을 건너뛰고 1, 2, 3…으로 이어지며, 제외된 줄에는 번호 대신 ‘-’가 표시됩니다. ‘삭제’는 명단 시트에서 지우며 되돌릴 수 없습니다. 성명이 바뀌면 ‘기존 서명도 함께 초기화’가 자동으로 체크됩니다.</div>
       </div>
 
       <div class="card">
@@ -1025,6 +1026,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return n;
   }
   function signedCount(cid) { return activeSigCount(campaignSigs(cid)); }
+  /* 화면·인쇄에 보이는 교직원 번호 — 제외된 분을 건너뛰고 1, 2, 3… 연속으로 매깁니다.
+     내부 키 s.seq(시트 행 연결용)는 그대로 두고, 서버 API 에는 s.seq 를 넘깁니다. */
+  function activeStaffNoMap(staffList) {
+    var m = {}, i;
+    for (i = 0; i < staffList.length; i++) m[staffList[i].seq] = i + 1;
+    return m;
+  }
+  function staffDisplayNo(seq) {
+    var list = state.staff || [];
+    for (var i = 0; i < list.length; i++) if (list[i].seq === seq) return i + 1;
+    return 0;
+  }
   function rebuildActiveStaff() {
     state.staffAll.sort(function (a, b) { return a.seq - b.seq; });
     state.staff = (state.staffAll || []).filter(function (x) { return !x.excluded; });
@@ -2059,6 +2072,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
 
     var rows = state.staff.filter(statusRowMatch);
+    var noMap = activeStaffNoMap(state.staff);
     if (!state.staff.length) {
       $('sigRows').innerHTML = '<div class="empty">명단을 불러오지 못했습니다.</div>';
       return;
@@ -2075,7 +2089,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var sig = state.sigs[s.seq];
       var img = sig && sig.sigDataUrl ? '<img alt="서명" src="' + sig.sigDataUrl + '">' : '';
       return '<div class="sig-row' + (sig ? ' done' : '') + '">' +
-        '<span class="no">' + s.seq + '</span>' +
+        '<span class="no">' + (noMap[s.seq] || '') + '</span>' +
         '<span class="who"><span class="nm">' + esc(s.name) + '</span>' +
         '<span class="rl">' + esc([s.role, s.duty].filter(Boolean).join(' · ')) + '</span></span>' +
         '<span class="img">' + img + '</span>' +
@@ -2154,7 +2168,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var done = activeSigCount(state.sigs);
     // 인쇄는 화면에서 고른 보기(서명 완료만·미서명만)와 관계없이 제외 인원을 뺀 전체 대상(서명 완료자 + 미서명자)을 출력합니다.
     var list = state.staff.slice();
-    var rows = list.map(function (s) {
+    var rows = list.map(function (s, idx) {
       var sig = state.sigs[s.seq];
       var img = sig && sig.sigDataUrl ? '<img alt="" src="' + sig.sigDataUrl + '">' : '';
       // 회람일시는 두 줄 — 첫째 줄 날짜, 둘째 줄 시간(HH:MM)
@@ -2166,7 +2180,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           (tm ? '<span class="c-time">' + esc(tm) + '</span>' : '');
       }
       return '<tr>' +
-        '<td class="c-no">' + s.seq + '</td>' +
+        '<td class="c-no">' + (idx + 1) + '</td>' +
         '<td class="c-role">' + esc(s.role || '') + '</td>' +
         '<td class="c-name">' + esc(s.name) + '</td>' +
         '<td class="c-sign">' + img + '</td>' +
@@ -2434,7 +2448,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     for (var cid in state.sigsAll) {
       if (state.sigsAll[cid] && state.sigsAll[cid][seq]) sigCount++;
     }
-    var msg = '#' + seq + ' ' + (st.name || '') + ' 님은 직원이 아니어서 교직원 명단에서 완전히 삭제합니다.' +
+    var dno = staffDisplayNo(seq);
+    var msg = (dno ? '#' + dno + ' ' : '') + (st.name || '') + ' 님은 직원이 아니어서 교직원 명단에서 완전히 삭제합니다.' +
       (sigCount ? ' 남아 있는 서명 ' + sigCount + '건도 함께 지워집니다.' : '') +
       ' 되돌릴 수 없습니다. 계속할까요?';
     confirmBox('교직원 삭제', msg, '삭제').then(function (yes) {
@@ -2477,6 +2492,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       box.innerHTML = '<div class="empty">일치하는 교직원이 없습니다.</div>';
       return;
     }
+    // 번호는 제외된 분을 건너뛰고 1, 2, 3… 연속 — 검색으로 걸러도 전체 대상 기준 번호를 유지합니다.
+    var noMap = activeStaffNoMap(all.filter(function (x) { return !x.excluded; }));
     box.innerHTML = list.map(function (s) {
       var signed = !!state.sigs[s.seq];
       var meta = [s.duty, s.group].filter(Boolean).join(' · ');
@@ -2484,7 +2501,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var nm = esc(s.name);
       return '<div class="staff-manage-row' + (ex ? ' excluded' : '') + '" data-row="' + s.seq + '">' +
         '<button type="button" class="staff-edit" data-edit="' + s.seq + '" title="정보 변경">' +
-          '<span class="no">#' + s.seq + '</span>' +
+          '<span class="no">' + (ex ? '-' : (noMap[s.seq] || '')) + '</span>' +
           '<span class="rl">' + esc(s.role || '') + '</span>' +
           '<span class="nm">' + nm + '</span>' +
           (ex ? '<span class="badge excl">제외됨</span>' : (signed ? '<span class="badge">서명완료</span>' : '')) +
@@ -2524,7 +2541,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     showGateMsg('stMsg', '');
     if (st) {
       $('staffModalTitle').textContent = '👤 교직원 정보 변경';
-      $('staffModalSub').textContent = '#' + st.seq + ' ' + [st.role, st.name].filter(Boolean).join(' ') + (st.excluded ? ' (제외됨)' : '') + ' — 인사발령으로 바뀐 내용으로 고쳐 주세요.';
+      var dno = staffDisplayNo(st.seq);
+      $('staffModalSub').textContent = (dno ? '#' + dno + ' ' : '') + [st.role, st.name].filter(Boolean).join(' ') + (st.excluded ? ' (제외됨)' : '') + ' — 인사발령으로 바뀐 내용으로 고쳐 주세요.';
       $('stName').value = st.name || '';
       $('stRole').value = st.role || '';
       $('stDuty').value = st.duty || '';
@@ -2605,7 +2623,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderStatus();
       updateSubmit();
       toast(isAdd
-        ? (name + ' 님을 #' + (st ? st.seq : '') + '번으로 추가했습니다.')
+        ? (name + ' 님을 #' + (st ? staffDisplayNo(st.seq) : '') + '번으로 추가했습니다.')
         : (name + ' 님 정보로 바꿨습니다.' + (cleared ? ' 기존 서명을 지웠습니다.' : '')), 'ok', 3600);
     }).catch(function (err) {
       btn.disabled = false;
