@@ -613,11 +613,11 @@
     </div>
   </section>
 
-  <!-- ================= 현황 (관리자 전용) ================= -->
+  <!-- ================= 현황 (서명 완료자 누구나 열람 · 전체 명단·미서명·인쇄는 관리자) ================= -->
   <section id="tab-status" hidden>
     <div class="card" id="statusGate" hidden>
-      <h2>🔒 관리자 확인</h2>
-      <div class="sub">회람 현황과 확인서 인쇄는 관리자만 볼 수 있습니다.</div>
+      <h2>🔒 관리자 로그인</h2>
+      <div class="sub">전체 명단·미서명 명단·회람 확인서 인쇄는 관리자 비밀번호를 넣으면 볼 수 있습니다.</div>
       <div class="lockbox" style="margin-top:12px">
         <input id="statusPin" class="pin-input" type="password" inputmode="numeric" maxlength="8"
                placeholder="●●●●" autocomplete="off">
@@ -626,7 +626,7 @@
       <div id="statusPinMsg" class="search-hint err" hidden></div>
     </div>
 
-    <div id="statusBody" hidden>
+    <div id="statusBody">
     <div class="card">
       <div class="progress-top">
         <div>
@@ -643,13 +643,16 @@
         <button id="refreshBtn" class="btn small ghost" type="button">🔄 새로고침</button>
       </div>
       <div class="sig-rows" id="sigRows"><div class="empty">불러오는 중…</div></div>
-      <div style="margin-top:14px">
+      <div id="statusAdminTools" hidden style="margin-top:14px">
         <button id="printBtn" class="btn primary block" type="button">🖨️ 회람 확인서 인쇄 / PDF 저장</button>
       </div>
-      <p style="margin-top:10px;font-size:12px;color:#9AA3B2;line-height:1.6">
+      <p id="printHint" hidden style="margin-top:10px;font-size:12px;color:#9AA3B2;line-height:1.6">
         휴대폰에서는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 파일로 받을 수 있습니다. A4 세로에 맞춰 인쇄되고,
         <b>인쇄 지면은 지금 고른 보기(서명 완료만·전체 명단·미서명만) 그대로</b> 나옵니다.
       </p>
+      <div id="statusLockNote" style="margin-top:14px">
+        <button id="statusUnlockBtn" class="btn ghost block" type="button" style="line-height:1.5;word-break:keep-all">🔒 전체 명단·미서명·인쇄는 관리자 로그인 후 볼 수 있어요</button>
+      </div>
     </div>
     </div>
   </section>
@@ -1245,7 +1248,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   /* =========================================================
-     관리자 확인 (현황·관리자 탭은 비밀번호를 통과해야 열립니다)
+     관리자 확인 (관리자 탭은 비밀번호를 통과해야 열리고, 현황 탭은 서명 완료자만 누구나 열람·전체 명단·인쇄는 관리자만)
      ========================================================= */
   var unlockBusy = null;
 
@@ -1285,8 +1288,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       showGateMsg('pinMsg', '');
       $('pinInput').value = '';
       $('statusPin').value = '';
-      $('statusGate').hidden = true;
-      $('statusBody').hidden = false;
+      statusGateOpen = false;
+      renderStatusGate();
       renderStatus();
       renderAdmin();
       toast('관리자 확인 완료', 'ok');
@@ -1296,14 +1299,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
 
+  var statusGateOpen = false;   // 비관리자가 잠긴 기능을 눌렀을 때만 관리자 로그인 칸을 펼칩니다
+
   function renderStatusGate() {
-    $('statusGate').hidden = state.unlocked;
-    $('statusBody').hidden = !state.unlocked;
+    // 현황 본문(서명 완료자 목록)은 누구나 보고, 전체 명단·미서명·인쇄 도구는 관리자만 엽니다.
+    $('statusGate').hidden = state.unlocked || !statusGateOpen;
+    $('statusBody').hidden = false;
+    $('statusAdminTools').hidden = !state.unlocked;
+    $('printHint').hidden = !state.unlocked;
+    $('statusLockNote').hidden = !!state.unlocked;
   }
 
   function openStatus() {
     renderStatusGate();
-    if (state.unlocked) { renderStatus(); return; }
+    renderStatus();
+    if (state.unlocked) return;
     ensureAdmin().then(function (ok) {
       if (!ok || $('tab-status').hidden) return;
       renderStatusGate();
@@ -1919,7 +1929,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderSearch();
     renderSignArea();
     renderGeo();
-    if (state.unlocked) { renderStatus(); fillAdminForm(); }
+    renderStatus();                 // 서명 완료자 목록은 비관리자도 누구나 볼 수 있습니다
+    if (state.unlocked) fillAdminForm();
     renderQr();
     renderNameQrBanner();
     updateSubmit();
@@ -1943,6 +1954,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderStatus() {
     var total = state.staff.length;
     var done = Object.keys(state.sigs).length;
+    var unlocked = !!state.unlocked;
+    if (!unlocked) state.statusFilter = '서명완료';   // 비관리자는 서명 완료자만
     var cn = $('statusCampName');
     if (cn) {
       if (state.campaign) {
@@ -1956,13 +1969,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('doneNum').textContent = done;
     $('doneTotal').textContent = '/ ' + total + '명';
     $('progressBar').style.width = total ? Math.round(done / total * 100) + '%' : '0%';
-    $('statusSub').textContent = total ? ('서명 완료 ' + done + ' / ' + total + '명 · 미서명 ' + (total - done) + '명') : '명단을 불러오는 중입니다…';
+    $('statusSub').textContent = total
+      ? (unlocked ? ('서명 완료 ' + done + ' / ' + total + '명 · 미서명 ' + (total - done) + '명')
+                  : ('서명 완료 ' + done + ' / ' + total + '명'))
+      : '명단을 불러오는 중입니다…';
 
-    // 기본은 ‘✅ 서명 완료만’ — 필요할 때만 전체 명단·미서명만을 눌러 봅니다.
-    var chips = [
+    // 기본은 ‘✅ 서명 완료만’ — 전체 명단·미서명만 칩은 관리자만 봅니다.
+    var chips = unlocked ? [
       { f: '서명완료', label: '✅ 서명 완료만', n: done },
       { f: '전체', label: '전체 명단', n: total },
       { f: '미서명', label: '미서명만', n: Math.max(total - done, 0) }
+    ] : [
+      { f: '서명완료', label: '✅ 서명 완료만', n: done }
     ];
     $('statusChips').innerHTML = chips.map(function (c) {
       return '<button type="button" class="chip' + (state.statusFilter === c.f ? ' active' : '') + '" data-f="' + c.f + '">' + c.label +
@@ -1982,7 +2000,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (!rows.length) {
       $('sigRows').innerHTML = '<div class="empty">' + (state.statusFilter === '서명완료'
-        ? '아직 서명 완료한 교직원이 없습니다. 위의 ‘전체 명단’을 누르면 전체 명단을 볼 수 있습니다.'
+        ? (unlocked
+          ? '아직 서명 완료한 교직원이 없습니다. 위의 ‘전체 명단’을 누르면 전체 명단을 볼 수 있습니다.'
+          : '아직 서명 완료한 교직원이 없습니다.')
         : '해당하는 교직원이 없습니다.') + '</div>';
       return;
     }
@@ -2040,7 +2060,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderSearch();
       renderSignArea();
       renderQr();
-      if (state.unlocked) renderStatus();
+      renderStatus();
       toast('서명이 완료되었습니다. 감사합니다.', 'ok', 3200);
     }).catch(function (err) {
       btn.textContent = '서명 제출하기';
@@ -2112,6 +2132,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('printRoot').innerHTML = html;
   }
   $('printBtn').addEventListener('click', function () {
+    if (!state.unlocked) {
+      toast('회람 확인서 인쇄는 관리자 로그인 후 사용할 수 있습니다.', 'err', 3200);
+      statusGateOpen = true;
+      renderStatusGate();
+      return;
+    }
     if (!state.staff.length) { toast('명단을 먼저 불러와 주세요.', 'err'); return; }
     buildPrint();
     setTimeout(function () { window.print(); }, 120);
@@ -2446,6 +2472,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     unlockWith($('statusPin').value, 'statusPinMsg', $('statusPinBtn'));
   });
   $('statusPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('statusPinBtn').click(); });
+  $('statusUnlockBtn').addEventListener('click', function () {
+    statusGateOpen = true;
+    renderStatusGate();
+    try { $('statusGate').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    setTimeout(function () { try { $('statusPin').focus(); } catch (e) {} }, 80);
+  });
 
   $('setHereBtn').addEventListener('click', function () {
     if (!state.geo || !state.geo.ok) { requestGeo(); toast('위치를 확인하는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
@@ -2691,9 +2723,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $('adminLogout').addEventListener('click', function () {
     state.unlocked = false;
     state.pin = '';
+    state.statusFilter = '서명완료';
+    statusGateOpen = false;
     ssSet(SS.pin, '');
     renderAdmin();
     renderStatusGate();
+    renderStatus();
     if (!$('tab-status').hidden) openStatus();
     toast('관리자 잠금을 다시 걸었습니다.');
   });
