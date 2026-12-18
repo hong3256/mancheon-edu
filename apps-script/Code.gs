@@ -13,7 +13,7 @@
  *  4) 프로젝트 설정 → 스크립트 속성 에 ADMIN_PIN 값을 추가합니다(관리자 비밀번호).
  */
 
-var VERSION = '1.3.0';
+var VERSION = '1.4.0';
 
 /* 스프레드시트 ID. 비워 두면 이 스크립트가 붙어 있는 시트를 사용합니다.
    (시트에 붙이지 않고 독립 스크립트로 만들었다면 아래에 ID를 넣으세요.) */
@@ -63,6 +63,8 @@ function doPost(e) {
     if (action === 'adminResetSignatures') return adminResetSignatures_(body);
     if (action === 'adminUpdateStaff') return adminUpdateStaff_(body);
     if (action === 'adminAddStaff') return adminAddStaff_(body);
+    if (action === 'adminToggleExclude') return adminToggleExclude_(body);
+    if (action === 'adminDeleteStaff') return adminDeleteStaff_(body);
 
     return fail_('UNKNOWN_ACTION', '알 수 없는 요청입니다: ' + action);
   } catch (err) {
@@ -290,7 +292,8 @@ function staffPublic_(rows) {
       name: String(s.name || ''),
       role: String(s.role || ''),
       duty: String(s.duty || ''),
-      group: String(s.group || '')
+      group: String(s.group || ''),
+      excluded: truthy_(s.excluded)   // 회람 대상에서 제외(서명 대상·검색·미서명에서 빠짐)
     };
   }).sort(function (a, b) {
     return a.seq - b.seq;
@@ -362,7 +365,8 @@ function last4_(phone) {
 function state_() {
   var camps = allCampaigns_();
   var camp = activeCampaign_();
-  var staff = staffPublic_(rows_(TAB_STAFF));
+  var staffAll = staffPublic_(rows_(TAB_STAFF));
+  var staff = staffAll.filter(function (s) { return !s.excluded; });   // 회람 대상(제외 제외)
   var ids = [];
   for (var i = 0; i < camps.length; i++) ids.push(String(camps[i].campaignId || ''));
   var defaultId = defaultCampaignId_(camps, camp ? camp.campaignId : '');
@@ -370,7 +374,8 @@ function state_() {
     version: VERSION,
     campaign: campaignPublic_(camp),              // 하위 호환: 지금 진행 중인 회람 하나
     campaigns: camps.map(function (c) { return campaignPublic_(c); }),  // 모든 회람
-    staff: staff,
+    staff: staff,                                 // 회람 대상 교직원 (제외된 사람 빠짐)
+    staffAll: staffAll,                           // 명단 전체 (excluded 표시 포함 — 관리자 화면용)
     staffCount: staff.length,
     signatures: signaturesAllPublic_(ids, defaultId)   // 모든 회람의 서명 (campaignId 포함)
   });
@@ -400,6 +405,7 @@ function sign_(body) {
     if (parseInt(staffRows[i].seq, 10) === seq) { staffRow = staffRows[i]; break; }
   }
   if (!staffRow) return fail_('STAFF_NOT_FOUND', '명단에서 찾을 수 없는 번호입니다. 새로고침 후 다시 시도해 주세요.');
+  if (truthy_(staffRow.excluded)) return fail_('STAFF_EXCLUDED', '이 교직원은 이번 회람 대상에서 제외되어 있습니다. 관리자에게 문의해 주세요.');
 
   var sig = String(body.sigDataUrl || '');
   if (!/^data:image\/(png|jpeg|webp);base64,/.test(sig)) {
@@ -811,10 +817,16 @@ function adminAddStaff_(body) {
   if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
   try {
     var staffRows = rows_(TAB_STAFF);
+    var sigRows = rows_(TAB_SIGNATURES);
     var maxSeq = 0;
     for (var i = 0; i < staffRows.length; i++) {
       var n = parseInt(staffRows[i].seq, 10);
       if (isFinite(n) && n > maxSeq) maxSeq = n;
+    }
+    // 지운 교직원의 옛 번호가 다시 쓰이지 않도록 서명 시트의 번호도 함께 봅니다.
+    for (var j = 0; j < sigRows.length; j++) {
+      var sn = parseInt(sigRows[j].seq, 10);
+      if (isFinite(sn) && sn > maxSeq) maxSeq = sn;
     }
     var record = {
       seq: maxSeq + 1,
@@ -826,6 +838,93 @@ function adminAddStaff_(body) {
     };
     appendByHeader_(TAB_STAFF, record);
     return ok_({ staff: staffPublic_([record])[0] });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+/** Staff 시트에 열(헤더)이 없으면 맨 끝에 만들고 열 번호를 돌려줍니다. */
+function ensureStaffColumn_(colName) {
+  var sh = sheet_(TAB_STAFF);
+  var head = header_(TAB_STAFF);
+  var lastUsed = 0;
+  for (var i = 0; i < head.length; i++) {
+    if (head[i] === colName) return i + 1;
+    if (head[i]) lastUsed = i + 1;
+  }
+  var col = lastUsed + 1;
+  sh.getRange(1, col).setValue(colName);
+  return col;
+}
+
+/**
+ * 회람 대상 제외 / 포함 토글 (adminToggleExclude)
+ * body.excluded 가 true 면 제외, false 면 포함(복구). 없으면 현재 상태의 반대로 바꿉니다.
+ * 명단 시트 Staff 의 excluded 열에 TRUE 또는 빈칸으로 기록합니다.
+ */
+function adminToggleExclude_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+
+  var seq = parseInt(body.seq, 10);
+  if (!seq || seq < 1) return fail_('BAD_REQUEST', '제외할 교직원을 선택해 주세요.');
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  try {
+    var staff = findStaffRow_(seq);
+    if (!staff) return fail_('STAFF_NOT_FOUND', '명단에서 찾을 수 없는 번호입니다. 새로고침 후 다시 시도해 주세요.');
+
+    var want;
+    if (body.excluded === undefined || body.excluded === null || body.excluded === '') {
+      want = !truthy_(staff.excluded);
+    } else {
+      want = truthy_(body.excluded);
+    }
+
+    var col = ensureStaffColumn_('excluded');
+    sheet_(TAB_STAFF).getRange(staff._row, col).setValue(want ? 'TRUE' : '');
+
+    var rec = {};
+    for (var k in staff) if (k !== '_row') rec[k] = staff[k];
+    rec.excluded = want ? 'TRUE' : '';
+    var pub = staffPublic_([rec])[0];
+    return ok_({ staff: pub, excluded: want });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+/**
+ * 교직원 명단에서 삭제 (adminDeleteStaff)
+ * 직원이 아닐 때만 씁니다. Staff 시트 줄을 지우고, 그 번호로 남은 서명도 모든 회람에서 함께 지웁니다.
+ */
+function adminDeleteStaff_(body) {
+  var guard = pinGuard_(body);
+  if (guard) return guard;
+
+  var seq = parseInt(body.seq, 10);
+  if (!seq || seq < 1) return fail_('BAD_REQUEST', '삭제할 교직원을 선택해 주세요.');
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return fail_('LOCK_TIMEOUT', '다른 사람이 저장 중입니다. 잠시 뒤 다시 시도해 주세요.');
+  try {
+    var staff = findStaffRow_(seq);
+    if (!staff) return fail_('STAFF_NOT_FOUND', '명단에서 찾을 수 없는 번호입니다. 새로고침 후 다시 시도해 주세요.');
+
+    var name = String(staff.name || '');
+    var sigSh = sheet_(TAB_SIGNATURES);
+    var sigRows = rows_(TAB_SIGNATURES);
+    var removed = 0;
+    // 아래 줄부터 지워 위쪽 줄 번호가 밀리지 않게 합니다.
+    for (var i = sigRows.length - 1; i >= 0; i--) {
+      if (parseInt(sigRows[i].seq, 10) === seq) {
+        sigSh.deleteRow(sigRows[i]._row);
+        removed++;
+      }
+    }
+    sheet_(TAB_STAFF).deleteRow(staff._row);
+    return ok_({ deletedSeq: seq, deletedName: name, clearedSignatures: removed });
   } finally {
     try { lock.releaseLock(); } catch (err) {}
   }

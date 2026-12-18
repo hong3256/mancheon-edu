@@ -316,13 +316,29 @@
   .staff-manage-tools{display:flex;gap:8px;align-items:center;margin-top:10px}
   .staff-manage-tools input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#FBFCFE;color:var(--ink);font-size:14px}
   .staff-manage-list{margin-top:10px;max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:#fff;overscroll-behavior:contain}
-  .staff-manage-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-2);padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+  .staff-manage-row{display:flex;align-items:center;gap:4px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-2);padding:6px 8px 6px 10px;font:inherit;color:var(--ink)}
   .staff-manage-row:last-child{border-bottom:0}
-  .staff-manage-row:hover,.staff-manage-row:focus-visible{background:#F4F8FF}
+  .staff-manage-row:hover{background:#F4F8FF}
+  .staff-manage-row.excluded{background:#FAFBFC}
+  .staff-manage-row.excluded .nm{color:var(--muted);text-decoration:line-through}
+  .staff-edit{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 2px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:8px}
+  .staff-edit:focus-visible{outline:2px solid #B9CBE8;outline-offset:-2px}
   .staff-manage-row .no{flex:0 0 28px;font-size:11.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
-  .staff-manage-row .rl{flex:0 0 auto;max-width:88px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .staff-manage-row .rl{flex:0 0 auto;max-width:70px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .staff-manage-row .nm{flex:1;min-width:0;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .staff-manage-row .meta{flex:0 1 auto;max-width:120px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .staff-manage-row .meta{flex:0 1 auto;max-width:96px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .staff-manage-row .badge.excl{background:#F1F5F9;color:#64748B;border-color:#D8DFE8}
+  .staff-acts{flex:0 0 auto;display:flex;gap:4px}
+  .staff-act{font:inherit;font-size:11.5px;font-weight:800;padding:6px 7px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-2);cursor:pointer;white-space:nowrap;line-height:1.1}
+  .staff-act:disabled{opacity:.55;cursor:not-allowed}
+  .staff-act.excl{color:#B45309;border-color:#F3D9A4;background:#FFFBEB}
+  .staff-act.incl{color:#1D4ED8;border-color:#BFDBFE;background:#EFF6FF}
+  .staff-act.del{color:#B91C1C;border-color:#F0C6C2;background:#FFF5F5}
+  /* 휴대폰 폭에서는 버튼 자리를 위해 담당·부서 표시를 줄여 이름이 잘리지 않게 합니다. */
+  @media (max-width: 560px){
+    .staff-manage-row .meta{display:none}
+    .staff-manage-row .rl{max-width:62px}
+  }
   .staff-manage-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
   #staffModal .modal-card{max-width:400px;max-height:90vh;overflow-y:auto}
   #staffModal .modal-card .field{margin-top:10px}
@@ -388,18 +404,25 @@
     table.p-table td.c-none{color:#333;padding:3mm 1.4mm}
     table.p-table{width:100%;border-collapse:collapse;table-layout:fixed}
     table.p-table th,table.p-table td{
-      border:1px solid #000;font-size:9.5pt;padding:.9mm 1.4mm;vertical-align:middle;
-      text-align:center;line-height:1.25;
+      border:1px solid #000;font-size:9pt;padding:.55mm 1.1mm;vertical-align:middle;
+      text-align:center;line-height:1.18;
     }
     table.p-table th{background:#F2F2F2;font-weight:800;font-size:9.5pt}
     table.p-table tr{break-inside:avoid;page-break-inside:avoid}
-    table.p-table td.c-no{width:12mm}
-    table.p-table td.c-role{width:44mm;text-align:left;padding-left:2mm;word-break:keep-all}
-    table.p-table td.c-name{width:25mm}
-    table.p-table td.c-sign{width:40mm;height:9mm}
-    table.p-table td.c-date{width:24mm}
-    table.p-table td.c-date .c-time{display:block;font-size:7.5pt;color:#475569;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.1px}
-    table.p-table td.c-sign img{max-height:7.6mm;max-width:42mm;object-fit:contain}
+    /* 6칸 합계 186mm = A4 세로(210mm) - 좌우 여백 12mm×2 */
+    table.p-table col.c-no{width:11mm}
+    table.p-table col.c-role{width:30mm}
+    table.p-table col.c-name{width:25mm}
+    table.p-table col.c-sign{width:52mm}
+    table.p-table col.c-date{width:30mm}
+    table.p-table col.c-note{width:38mm}
+    table.p-table td.c-role{text-align:center;word-break:keep-all}
+    table.p-table td.c-sign{height:8mm}
+    table.p-table td.c-date{white-space:nowrap}
+    table.p-table td.c-date .c-date-d{display:block;font-size:8.8pt;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.1px}
+    table.p-table td.c-date .c-time{display:block;font-size:8.2pt;color:#222;line-height:1.15;font-variant-numeric:tabular-nums}
+    table.p-table td.c-note{color:#000}
+    table.p-table td.c-sign img{max-height:6.6mm;max-width:48mm;object-fit:contain}
     table.p-table thead{display:table-header-group}
     .p-foot{margin-top:4mm;font-size:9pt;text-align:right;color:#333}
   }
@@ -755,13 +778,13 @@
 
       <div class="card" id="adminStaffCard">
         <h2>👥 교직원 명단 관리 <span class="hint" style="font-weight:600">(인사발령·교체)</span></h2>
-        <div class="sub">발령으로 사람이 바뀌면 명단에서 그 사람을 눌러 새 성명·직위·담당으로 바꿀 수 있습니다. 새로 오신 분은 ‘➕ 교직원 추가’로 넣으세요.</div>
+        <div class="sub">발령으로 사람이 바뀌면 명단에서 그 사람을 눌러 새 성명·직위·담당으로 바꿀 수 있습니다. 새로 오신 분은 ‘➕ 교직원 추가’로 넣으세요.<br>· <b>제외</b> — 이번 서명 대상에서만 뺍니다(‘포함’을 누르면 다시 돌아옴). · <b>삭제</b> — 직원이 아닐 때 명단에서 완전히 지웁니다.</div>
         <div class="staff-manage-tools">
           <input id="adminStaffSearch" type="search" placeholder="성명·직위·담당·부서로 찾기" autocomplete="off" aria-label="교직원 명단 검색">
           <button id="adminAddStaffBtn" class="btn small primary" type="button">➕ 교직원 추가</button>
         </div>
         <div id="adminStaffList" class="staff-manage-list" aria-live="polite"><div class="empty">명단을 불러오는 중입니다…</div></div>
-        <div class="staff-manage-note">성명이 바뀌면 ‘기존 서명도 함께 초기화’가 자동으로 체크됩니다. 저장하면 새 사람으로 다시 서명받을 수 있습니다.</div>
+        <div class="staff-manage-note">제외한 교직원은 서명 대상 인원(○○명)·미서명·성명 검색에서 빠지고, ‘포함’을 누르면 다시 돌아옵니다. ‘삭제’는 명단 시트에서 지우며 되돌릴 수 없습니다. 성명이 바뀌면 ‘기존 서명도 함께 초기화’가 자동으로 체크됩니다.</div>
       </div>
 
       <div class="card">
@@ -944,7 +967,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     serverVersion: '',    // 서버 Code.gs 버전
     multiCampaign: false, // 서버가 다중 회람(v1.2.0+)을 아는지
     adminNewCampaign: false, // 관리자: 새 회람 입력 중인지
-    staff: [],
+    staff: [],           // 회람 대상 교직원 (제외된 사람 빠짐)
+    staffAll: [],        // 명단 전체 (관리자 명단 관리용 — excluded 표시 포함)
     sigs: {},            // seq -> signature (지금 선택된 회람)
     loading: false,
     loadFailed: false,
@@ -994,7 +1018,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!state.sigsAll[k]) state.sigsAll[k] = {};
     return state.sigsAll[k];
   }
-  function signedCount(cid) { return Object.keys(campaignSigs(cid)).length; }
+  /* 회람 대상(제외되지 않은) 교직원 중 서명한 사람 수 — 제외한 사람의 옛 서명은 세지 않습니다. */
+  function activeSigCount(sigs) {
+    var n = 0;
+    for (var i = 0; i < state.staff.length; i++) if (sigs && sigs[state.staff[i].seq]) n++;
+    return n;
+  }
+  function signedCount(cid) { return activeSigCount(campaignSigs(cid)); }
+  function rebuildActiveStaff() {
+    state.staffAll.sort(function (a, b) { return a.seq - b.seq; });
+    state.staff = (state.staffAll || []).filter(function (x) { return !x.excluded; });
+    if (state.selectedSeq && !state.staff.some(function (x) { return x.seq === state.selectedSeq; })) {
+      state.selectedSeq = null;
+      state.drawn = false;
+      state.padSeq = null;
+    }
+  }
   function resetCurrentSigs() {
     var cid = String(state.campaignId || '');
     if (!cid) { state.sigs = {}; return; }
@@ -1192,6 +1231,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       hh = (d[1].length < 2 ? '0' : '') + d[1]; mm = d[2]; ss = d[3] || '00';
     }
     return withSeconds === false ? (hh + ':' + mm) : (hh + ':' + mm + ':' + ss);
+  }
+  /* 서명 날짜만: signedDate 가 비어 있으면 signedAt 의 날짜 부분으로 만듭니다. */
+  function sigDateText(sig) {
+    if (!sig) return '';
+    var d = String(sig.signedDate || '').trim();
+    if (d) return d;
+    var at = String(sig.signedAt || '').trim();
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(at);
+    if (m) return m[1] + '. ' + parseInt(m[2], 10) + '. ' + parseInt(m[3], 10) + '.';
+    return '';
   }
   /* 서명 일시: "2026. 12. 16. 12:50:12" (시각이 없으면 signedDate 만). */
   function sigDateTime(sig) {
@@ -1903,7 +1952,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     state.campaigns = list;
 
-    state.staff = Array.isArray(r.staff) ? r.staff.slice().sort(function (a, b) { return a.seq - b.seq; }) : [];
+    // 명단 — 새 서버(v1.4.0+)는 staffAll(전체, excluded 표시)을, 옛 서버는 staff 만 줍니다.
+    var allStaff = Array.isArray(r.staffAll)
+      ? r.staffAll.slice()
+      : (Array.isArray(r.staff) ? r.staff.slice() : []);
+    allStaff.sort(function (a, b) { return a.seq - b.seq; });
+    state.staffAll = allStaff;
+    state.staff = allStaff.filter(function (s) { return !s.excluded; });
 
     // 서명 — campaignId 별로 나누어 담습니다.
     var fallbackCid = (r.campaign && r.campaign.campaignId) || '';
@@ -1963,7 +2018,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
      ========================================================= */
   function renderStatus() {
     var total = state.staff.length;
-    var done = Object.keys(state.sigs).length;
+    var done = activeSigCount(state.sigs);
     var unlocked = !!state.unlocked;
     if (!unlocked) state.statusFilter = '서명완료';   // 비관리자는 서명 완료자만
     var cn = $('statusCampName');
@@ -2096,21 +2151,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function buildPrint() {
     var c = state.campaign || {};
     var total = state.staff.length;
-    var done = Object.keys(state.sigs).length;
+    var done = activeSigCount(state.sigs);
     var list = state.staff.filter(statusRowMatch);
     var rows = list.map(function (s) {
       var sig = state.sigs[s.seq];
       var img = sig && sig.sigDataUrl ? '<img alt="" src="' + sig.sigDataUrl + '">' : '';
+      // 회람일시는 두 줄 — 첫째 줄 날짜, 둘째 줄 시간(HH:MM)
+      var dateHtml = '';
+      if (sig) {
+        var dt = sigDateText(sig);
+        var tm = sigTime(sig, false);
+        dateHtml = (dt ? '<span class="c-date-d">' + esc(dt) + '</span>' : '') +
+          (tm ? '<span class="c-time">' + esc(tm) + '</span>' : '');
+      }
       return '<tr>' +
         '<td class="c-no">' + s.seq + '</td>' +
         '<td class="c-role">' + esc(s.role || '') + '</td>' +
         '<td class="c-name">' + esc(s.name) + '</td>' +
         '<td class="c-sign">' + img + '</td>' +
-        '<td class="c-date">' + (sig ? esc(sig.signedDate) + (sigTime(sig, true) ? '<span class="c-time">' + esc(sigTime(sig, true)) + '</span>' : '') : '') + '</td>' +
+        '<td class="c-date">' + dateHtml + '</td>' +
+        '<td class="c-note"></td>' +
         '</tr>';
     }).join('');
     if (!rows) {
-      rows = '<tr><td colspan="5" class="c-none">' + (state.statusFilter === '서명완료'
+      rows = '<tr><td colspan="6" class="c-none">' + (state.statusFilter === '서명완료'
         ? '아직 서명 완료한 교직원이 없습니다.'
         : '해당하는 교직원이 없습니다.') + '</td></tr>';
     }
@@ -2136,7 +2200,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="p-notice">' + esc(c.noticeText || '') + '</div>' +
       '<div class="p-view">' + esc(viewNote) + '</div>' +
       '<table class="p-table">' +
-        '<thead><tr><th>번호</th><th>직위</th><th>성 명</th><th>서 명</th><th>회람일시</th></tr></thead>' +
+        '<colgroup><col class="c-no"><col class="c-role"><col class="c-name"><col class="c-sign"><col class="c-date"><col class="c-note"></colgroup>' +
+        '<thead><tr><th>번호</th><th>직위</th><th>성 명</th><th>서 명</th><th>회람일시</th><th>비고</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
       '</table>';
     $('printRoot').innerHTML = html;
@@ -2279,7 +2344,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   function renderAdminSigs() {
-    var done = Object.keys(state.sigs).length;
+    var done = activeSigCount(state.sigs);
     var t = state.campaign ? (state.campaign.title || '') : '';
     $('adminSigSub').textContent = (t ? '[' + t + '] ' : '') + '서명 완료 ' + done + ' / ' + state.staff.length + '명';
     var signed = state.staff.filter(function (s) { return !!state.sigs[s.seq]; });
@@ -2322,15 +2387,93 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var staffEditOrigName = '';
   var staffClearTouched = false;
 
+  function staffBySeqAll(seq) {
+    var list = state.staffAll || [];
+    for (var i = 0; i < list.length; i++) if (list[i].seq === seq) return list[i];
+    return null;
+  }
+  function refreshAfterStaffChange() {
+    renderAdminStaff();
+    renderAdminSigs();
+    renderCampaignBar();
+    renderSearch();
+    renderSignArea();
+    renderStatus();
+    updateSubmit();
+    if (state.unlocked) renderQr();
+  }
+  function staffActionErrToast(err) {
+    var m;
+    if (err && err.error === 'UNKNOWN_ACTION') {
+      m = '서버(Apps Script)가 아직 이 기능(v1.4.0)을 모릅니다. 시트의 Apps Script에 새 Code.gs를 붙여 넣고 [배포 → 배포 관리 → 편집(연필) → 버전: 새 버전 → 배포]로 올려 주세요. (기존 배포를 편집하면 /exec 주소는 그대로입니다)';
+    } else {
+      m = (err && err.error) ? resErr(err) : errText(err);
+    }
+    toast(m, 'err', 6000);
+  }
+  function toggleStaffExclude(seq, btn) {
+    var st = staffBySeqAll(seq);
+    if (!st) return;
+    var next = !st.excluded;
+    btn.disabled = true;
+    apiPost({ action: 'adminToggleExclude', pin: state.pin, seq: seq, excluded: next })
+      .then(function (r) {
+        btn.disabled = false;
+        if (!r || !r.ok) throw (r || { error: 'SERVER_ERROR' });
+        st.excluded = (r.staff && typeof r.staff.excluded === 'boolean') ? r.staff.excluded : next;
+        rebuildActiveStaff();
+        refreshAfterStaffChange();
+        toast(next
+          ? (st.name + ' 님을 이번 회람 서명 대상에서 제외했습니다. ‘포함’을 누르면 다시 돌아옵니다.')
+          : (st.name + ' 님을 다시 회람 서명 대상에 포함했습니다.'), 'ok', 3400);
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        staffActionErrToast(err);
+      });
+  }
+  function deleteStaffMember(seq, btn) {
+    var st = staffBySeqAll(seq);
+    if (!st) return;
+    var sigCount = 0;
+    for (var cid in state.sigsAll) {
+      if (state.sigsAll[cid] && state.sigsAll[cid][seq]) sigCount++;
+    }
+    var msg = '#' + seq + ' ' + (st.name || '') + ' 님은 직원이 아니어서 교직원 명단에서 완전히 삭제합니다.' +
+      (sigCount ? ' 남아 있는 서명 ' + sigCount + '건도 함께 지워집니다.' : '') +
+      ' 되돌릴 수 없습니다. 계속할까요?';
+    confirmBox('교직원 삭제', msg, '삭제').then(function (yes) {
+      if (!yes) return;
+      btn.disabled = true;
+      apiPost({ action: 'adminDeleteStaff', pin: state.pin, seq: seq })
+        .then(function (r) {
+          btn.disabled = false;
+          if (!r || !r.ok) throw (r || { error: 'SERVER_ERROR' });
+          state.staffAll = state.staffAll.filter(function (x) { return x.seq !== seq; });
+          rebuildActiveStaff();
+          for (var cid2 in state.sigsAll) {
+            if (state.sigsAll[cid2]) delete state.sigsAll[cid2][seq];
+          }
+          refreshAfterStaffChange();
+          toast((st.name || '') + ' 님을 교직원 명단에서 삭제했습니다.' + (r.clearedSignatures ? ' (서명 ' + r.clearedSignatures + '건 함께 삭제)' : ''), 'ok', 3600);
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          staffActionErrToast(err);
+        });
+    });
+  }
+
   function renderAdminStaff() {
     var box = $('adminStaffList');
     if (!box) return;
-    if (!state.staff.length) {
+    var all = state.staffAll || [];
+    if (!all.length) {
       box.innerHTML = '<div class="empty">명단을 불러오지 못했습니다.</div>';
       return;
     }
     var q = String(state.adminStaffQuery || '').replace(/\s+/g, '').toLowerCase();
-    var list = state.staff.filter(function (s) {
+    var list = all.filter(function (s) {
       if (!q) return true;
       var hay = [s.name, s.role, s.duty, s.group].join(' ').replace(/\s+/g, '').toLowerCase();
       return hay.indexOf(q) >= 0;
@@ -2342,19 +2485,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     box.innerHTML = list.map(function (s) {
       var signed = !!state.sigs[s.seq];
       var meta = [s.duty, s.group].filter(Boolean).join(' · ');
-      return '<button type="button" class="staff-manage-row" data-edit="' + s.seq + '">' +
-        '<span class="no">#' + s.seq + '</span>' +
-        '<span class="rl">' + esc(s.role || '') + '</span>' +
-        '<span class="nm">' + esc(s.name) + '</span>' +
-        (signed ? '<span class="badge">서명완료</span>' : '') +
-        (meta ? '<span class="meta">' + esc(meta) + '</span>' : '') +
-        '</button>';
+      var ex = !!s.excluded;
+      var nm = esc(s.name);
+      return '<div class="staff-manage-row' + (ex ? ' excluded' : '') + '" data-row="' + s.seq + '">' +
+        '<button type="button" class="staff-edit" data-edit="' + s.seq + '" title="정보 변경">' +
+          '<span class="no">#' + s.seq + '</span>' +
+          '<span class="rl">' + esc(s.role || '') + '</span>' +
+          '<span class="nm">' + nm + '</span>' +
+          (ex ? '<span class="badge excl">제외됨</span>' : (signed ? '<span class="badge">서명완료</span>' : '')) +
+          (meta ? '<span class="meta">' + esc(meta) + '</span>' : '') +
+        '</button>' +
+        '<span class="staff-acts">' +
+          '<button type="button" class="staff-act ' + (ex ? 'incl' : 'excl') + '" data-exclude="' + s.seq + '" aria-label="' + (ex ? '포함 복구 ' : '제외 ') + nm + '" title="' + (ex ? '다시 회람 대상에 포함' : '이번 회람 서명 대상에서 제외') + '">' + (ex ? '포함' : '제외') + '</button>' +
+          '<button type="button" class="staff-act del" data-delstaff="' + s.seq + '" aria-label="삭제 ' + nm + '" title="교직원 명단에서 삭제">삭제</button>' +
+        '</span>' +
+        '</div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-edit]'), function (b) {
       b.addEventListener('click', function () {
         var seq = parseInt(b.getAttribute('data-edit'), 10);
-        var st = state.staff.filter(function (x) { return x.seq === seq; })[0];
+        var st = staffBySeqAll(seq);
         if (st) openStaffModal(st);
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-exclude]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleStaffExclude(parseInt(b.getAttribute('data-exclude'), 10), b);
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-delstaff]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        deleteStaffMember(parseInt(b.getAttribute('data-delstaff'), 10), b);
       });
     });
   }
@@ -2366,7 +2529,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     showGateMsg('stMsg', '');
     if (st) {
       $('staffModalTitle').textContent = '👤 교직원 정보 변경';
-      $('staffModalSub').textContent = '#' + st.seq + ' ' + [st.role, st.name].filter(Boolean).join(' ') + ' — 인사발령으로 바뀐 내용으로 고쳐 주세요.';
+      $('staffModalSub').textContent = '#' + st.seq + ' ' + [st.role, st.name].filter(Boolean).join(' ') + (st.excluded ? ' (제외됨)' : '') + ' — 인사발령으로 바뀐 내용으로 고쳐 주세요.';
       $('stName').value = st.name || '';
       $('stRole').value = st.role || '';
       $('stDuty').value = st.duty || '';
@@ -2431,16 +2594,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!r || !r.ok) throw (r || { error: 'SERVER_ERROR' });
       var st = r.staff;
       if (st) {
-        if (isAdd) state.staff.push(st);
-        else state.staff = state.staff.map(function (x) { return x.seq === st.seq ? st : x; });
-        state.staff.sort(function (a, b) { return a.seq - b.seq; });
+        state.staffAll = state.staffAll || [];
+        if (isAdd) state.staffAll.push(st);
+        else state.staffAll = state.staffAll.map(function (x) { return x.seq === st.seq ? st : x; });
+        rebuildActiveStaff();
       }
       var cleared = r.clearedSignatures || 0;
       if (!isAdd && body.clearSignature && cleared) delete state.sigs[body.seq];
       closeStaffModal();
       renderAdminStaff();
       renderAdminSigs();
+      renderCampaignBar();
       renderSearch();
+      renderSignArea();
       renderStatus();
       updateSubmit();
       toast(isAdd
@@ -2449,7 +2615,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).catch(function (err) {
       btn.disabled = false;
       if (err && err.error === 'UNKNOWN_ACTION') {
-        var um = '서버(Apps Script)가 아직 새 명단 관리 기능을 모릅니다. 시트의 Apps Script에 새 Code.gs를 붙여 넣고 [배포 → 배포 관리 → 편집(연필) → 버전: 새 버전 → 배포]로 올려 주세요. (기존 배포를 편집하면 /exec 주소는 그대로입니다)';
+        var um = '서버(Apps Script)가 아직 새 명단 관리 기능(v1.4.0)을 모릅니다. 시트의 Apps Script에 새 Code.gs를 붙여 넣고 [배포 → 배포 관리 → 편집(연필) → 버전: 새 버전 → 배포]로 올려 주세요. (기존 배포를 편집하면 /exec 주소는 그대로입니다)';
         showGateMsg('stMsg', um);
         toast(um, 'err', 6000);
         return;
@@ -2592,7 +2758,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* 새 회람: 지금 내용으로 저장한 뒤 기존 서명을 모두 지웁니다. */
   $('newRoundBtn').addEventListener('click', function () {
-    var n = Object.keys(state.sigs).length;
+    var n = activeSigCount(state.sigs);
     confirmBox('새 회람으로 시작',
       '지금 적은 제목·기간으로 저장하고, 기존 서명 ' + n + '건을 모두 지웁니다. 되돌릴 수 없습니다.',
       '새로 시작').then(function (yes) {
