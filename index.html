@@ -168,6 +168,9 @@
   }
   .chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
   .chip .n{opacity:.6;font-weight:600;margin-left:3px;font-size:12px}
+  /* 현황 탭은 칩 이름이 길어 휴대폰에서도 세 개가 한 줄에 들어가도록 조금 좁힙니다. */
+  #statusChips .chip{padding:6px 10px;font-size:12.5px}
+  #statusChips .chip .n{font-size:11.5px}
 
   .staff-list{
     margin-top:10px;max-height:46vh;overflow-y:auto;
@@ -379,7 +382,9 @@
     .p-qr span{display:block;font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:6.5pt;font-weight:700;color:#333;margin-top:.6mm;letter-spacing:.4px}
     .p-meta{font-size:10.5pt;line-height:1.9;margin-bottom:3mm}
     .p-meta b{font-weight:800}
-    .p-notice{font-size:10pt;line-height:1.7;margin:2mm 0 5mm;padding-left:2mm}
+    .p-notice{font-size:10pt;line-height:1.7;margin:2mm 0 3mm;padding-left:2mm}
+    .p-view{font-size:9pt;color:#333;text-align:right;margin:0 0 1.5mm}
+    table.p-table td.c-none{color:#333;padding:3mm 1.4mm}
     table.p-table{width:100%;border-collapse:collapse;table-layout:fixed}
     table.p-table th,table.p-table td{
       border:1px solid #000;font-size:9.5pt;padding:.9mm 1.4mm;vertical-align:middle;
@@ -641,7 +646,8 @@
         <button id="printBtn" class="btn primary block" type="button">🖨️ 회람 확인서 인쇄 / PDF 저장</button>
       </div>
       <p style="margin-top:10px;font-size:12px;color:#9AA3B2;line-height:1.6">
-        휴대폰에서는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 파일로 받을 수 있습니다. A4 세로에 맞춰 인쇄됩니다.
+        휴대폰에서는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 파일로 받을 수 있습니다. A4 세로에 맞춰 인쇄되고,
+        <b>인쇄 지면은 지금 고른 보기(서명 완료만·전체 명단·미서명만) 그대로</b> 나옵니다.
       </p>
     </div>
     </div>
@@ -945,7 +951,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     selectedSeq: null,
     unlocked: false,
     pin: ssGet(SS.pin, ''),
-    statusFilter: '전체',
+    statusFilter: '서명완료',   // 현황 탭 기본값: 서명 완료자만 보기
     adminSigFilter: '전체',
     adminStaffQuery: '',
     padSeq: null,
@@ -1951,11 +1957,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('progressBar').style.width = total ? Math.round(done / total * 100) + '%' : '0%';
     $('statusSub').textContent = total ? ('서명 완료 ' + done + ' / ' + total + '명 · 미서명 ' + (total - done) + '명') : '명단을 불러오는 중입니다…';
 
-    var chips = ['전체', '미서명', '서명완료'];
+    // 기본은 ‘✅ 서명 완료만’ — 필요할 때만 전체 명단·미서명만을 눌러 봅니다.
+    var chips = [
+      { f: '서명완료', label: '✅ 서명 완료만', n: done },
+      { f: '전체', label: '전체 명단', n: total },
+      { f: '미서명', label: '미서명만', n: Math.max(total - done, 0) }
+    ];
     $('statusChips').innerHTML = chips.map(function (c) {
-      var n = c === '전체' ? total : (c === '미서명' ? total - done : done);
-      return '<button type="button" class="chip' + (state.statusFilter === c ? ' active' : '') + '" data-f="' + c + '">' + c +
-        '<span class="n">' + n + '</span></button>';
+      return '<button type="button" class="chip' + (state.statusFilter === c.f ? ' active' : '') + '" data-f="' + c.f + '">' + c.label +
+        '<span class="n">' + c.n + '</span></button>';
     }).join('');
     Array.prototype.forEach.call($('statusChips').querySelectorAll('.chip'), function (b) {
       b.addEventListener('click', function () {
@@ -1964,18 +1974,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
     });
 
-    var rows = state.staff.filter(function (s) {
-      var signed = !!state.sigs[s.seq];
-      if (state.statusFilter === '미서명') return !signed;
-      if (state.statusFilter === '서명완료') return signed;
-      return true;
-    });
+    var rows = state.staff.filter(statusRowMatch);
     if (!state.staff.length) {
       $('sigRows').innerHTML = '<div class="empty">명단을 불러오지 못했습니다.</div>';
       return;
     }
     if (!rows.length) {
-      $('sigRows').innerHTML = '<div class="empty">해당하는 교직원이 없습니다.</div>';
+      $('sigRows').innerHTML = '<div class="empty">' + (state.statusFilter === '서명완료'
+        ? '아직 서명 완료한 교직원이 없습니다. 위의 ‘전체 명단’을 누르면 전체 명단을 볼 수 있습니다.'
+        : '해당하는 교직원이 없습니다.') + '</div>';
       return;
     }
     $('sigRows').innerHTML = rows.map(function (s) {
@@ -2047,9 +2054,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* =========================================================
      인쇄
      ========================================================= */
+  // 현황 탭과 인쇄가 같은 기준으로 걸러지도록 한 곳에서 판단합니다.
+  function statusRowMatch(s) {
+    var signed = !!state.sigs[s.seq];
+    if (state.statusFilter === '미서명') return !signed;
+    if (state.statusFilter === '서명완료') return signed;
+    return true;
+  }
+
   function buildPrint() {
     var c = state.campaign || {};
-    var rows = state.staff.map(function (s) {
+    var total = state.staff.length;
+    var done = Object.keys(state.sigs).length;
+    var list = state.staff.filter(statusRowMatch);
+    var rows = list.map(function (s) {
       var sig = state.sigs[s.seq];
       var img = sig && sig.sigDataUrl ? '<img alt="" src="' + sig.sigDataUrl + '">' : '';
       return '<tr>' +
@@ -2060,6 +2078,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<td class="c-date">' + (sig ? esc(sig.signedDate) + (sigTime(sig, true) ? '<span class="c-time">' + esc(sigTime(sig, true)) + '</span>' : '') : '') + '</td>' +
         '</tr>';
     }).join('');
+    if (!rows) {
+      rows = '<tr><td colspan="5" class="c-none">' + (state.statusFilter === '서명완료'
+        ? '아직 서명 완료한 교직원이 없습니다.'
+        : '해당하는 교직원이 없습니다.') + '</td></tr>';
+    }
+    var viewNote = state.statusFilter === '서명완료'
+      ? '※ 서명 완료자 ' + list.length + '명만 표시 (전체 ' + total + '명)'
+      : (state.statusFilter === '미서명'
+        ? '※ 미서명자 ' + list.length + '명만 표시 (전체 ' + total + '명)'
+        : '※ 전체 명단 ' + total + '명 표시 (서명 완료 ' + done + '명)');
     var html = '' +
       '<div class="p-head">' +
         '<div class="p-head-side"></div>' +
@@ -2075,6 +2103,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div><b>3. 회람방법 :</b> ' + esc(c.method || '') + '</div>' +
       '</div>' +
       '<div class="p-notice">' + esc(c.noticeText || '') + '</div>' +
+      '<div class="p-view">' + esc(viewNote) + '</div>' +
       '<table class="p-table">' +
         '<thead><tr><th>번호</th><th>직위</th><th>성 명</th><th>서 명</th><th>회람일시</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
