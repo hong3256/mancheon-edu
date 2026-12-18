@@ -671,7 +671,7 @@
       </div>
       <p id="printHint" hidden style="margin-top:10px;font-size:12px;color:#9AA3B2;line-height:1.6">
         휴대폰에서는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 파일로 받을 수 있습니다. A4 세로에 맞춰 인쇄되고,
-        <b>인쇄 지면은 지금 고른 보기(서명 완료만·전체 명단·미서명만) 그대로</b> 나옵니다.
+        <b>인쇄 / PDF 저장은 서명 여부를 포함해 전체 대상 명단이 출력됩니다.</b>
       </p>
       <div id="statusLockNote" style="margin-top:14px">
         <button id="statusUnlockBtn" class="btn ghost block" type="button" style="line-height:1.5;word-break:keep-all">🔒 전체 명단·미서명·인쇄는 관리자 로그인 후 볼 수 있어요</button>
@@ -2140,7 +2140,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* =========================================================
      인쇄
      ========================================================= */
-  // 현황 탭과 인쇄가 같은 기준으로 걸러지도록 한 곳에서 판단합니다.
+  // 현황 탭(화면)의 보기 칩 필터 — 인쇄는 이 필터와 무관하게 전체 대상을 출력합니다.
   function statusRowMatch(s) {
     var signed = !!state.sigs[s.seq];
     if (state.statusFilter === '미서명') return !signed;
@@ -2152,7 +2152,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var c = state.campaign || {};
     var total = state.staff.length;
     var done = activeSigCount(state.sigs);
-    var list = state.staff.filter(statusRowMatch);
+    // 인쇄는 화면에서 고른 보기(서명 완료만·미서명만)와 관계없이 제외 인원을 뺀 전체 대상(서명 완료자 + 미서명자)을 출력합니다.
+    var list = state.staff.slice();
     var rows = list.map(function (s) {
       var sig = state.sigs[s.seq];
       var img = sig && sig.sigDataUrl ? '<img alt="" src="' + sig.sigDataUrl + '">' : '';
@@ -2174,15 +2175,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '</tr>';
     }).join('');
     if (!rows) {
-      rows = '<tr><td colspan="6" class="c-none">' + (state.statusFilter === '서명완료'
-        ? '아직 서명 완료한 교직원이 없습니다.'
-        : '해당하는 교직원이 없습니다.') + '</td></tr>';
+      rows = '<tr><td colspan="6" class="c-none">회람 대상 교직원이 없습니다.</td></tr>';
     }
-    var viewNote = state.statusFilter === '서명완료'
-      ? '※ 서명 완료자 ' + list.length + '명만 표시 (전체 ' + total + '명)'
-      : (state.statusFilter === '미서명'
-        ? '※ 미서명자 ' + list.length + '명만 표시 (전체 ' + total + '명)'
-        : '※ 전체 명단 ' + total + '명 표시 (서명 완료 ' + done + '명)');
+    var viewNote = '※ 전체 대상 ' + list.length + '명 표시 (서명 완료 ' + done + '명)';
     var html = '' +
       '<div class="p-head">' +
         '<div class="p-head-side"></div>' +
