@@ -1176,12 +1176,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  /* 서명 시각: signedAt(YYYY-MM-DD HH:MM:SS) → HH:MM 또는 HH:MM:SS. 없으면 ''. */
+  /* 서명 시각: signedAt(YYYY-MM-DD HH:MM:SS 또는 시트가 날짜로 바꿔 버린 Date 문자열) → HH:MM 또는 HH:MM:SS. 없으면 ''. */
   function sigTime(sig, withSeconds) {
     var at = sig && sig.signedAt ? String(sig.signedAt).trim() : '';
+    if (!at) return '';
+    var hh, mm, ss;
     var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(at);
-    if (!m) return '';
-    return withSeconds === false ? (m[4] + ':' + m[5]) : (m[4] + ':' + m[5] + ':' + (m[6] || '00'));
+    if (m) {
+      hh = m[4]; mm = m[5]; ss = m[6] || '00';
+    } else {
+      // 구글 시트가 날짜 값으로 읽어 String(Date) 형태로 준 경우:
+      // "Fri Dec 18 2026 10:30:36 GMT+0900 (Korean Standard Time)" — 그 시각(한국 시간) 그대로 씁니다.
+      var d = /\b(\d{1,2}):(\d{2})(?::(\d{2}))?\s*GMT/.exec(at);
+      if (!d) return '';
+      hh = (d[1].length < 2 ? '0' : '') + d[1]; mm = d[2]; ss = d[3] || '00';
+    }
+    return withSeconds === false ? (hh + ':' + mm) : (hh + ':' + mm + ':' + ss);
   }
   /* 서명 일시: "2026. 12. 16. 12:50:12" (시각이 없으면 signedDate 만). */
   function sigDateTime(sig) {
